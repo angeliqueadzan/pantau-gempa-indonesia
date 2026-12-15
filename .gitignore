@@ -1,0 +1,17 @@
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editor / IDE
+.vscode/
+.idea/
+
+# Local tools & deployment cache
+.vercel
+node_modules/
+
+# Env & logs
+.env
+.env.local
+*.log
