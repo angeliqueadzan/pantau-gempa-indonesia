@@ -11,6 +11,9 @@ Desktop.ini
 .vercel
 node_modules/
 
+# Dokumen laporan & slide (disimpan terpisah di Drive, tidak di-push ke repo web)
+dokumen/
+
 # Env & logs
 .env
 .env.local
