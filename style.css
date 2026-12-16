@@ -1,7 +1,7 @@
 /* ==========================================================================
-   Pantau Gempa Indonesia - Espresso Rose Design System (Wave Layout)
+   Pantau Gempa Indonesia - Monochrome Design System (Wave Layout)
    - Page alternates dark bands and light "paper" bands joined by SVG waves.
-   - Brand palette: #2A0800, #775144, #C09891, #BEA8A7, #F4DBD8.
+   - Brand palette: #131313, #3C3C3C, #646464, #B5B5B5, #F3F3F3.
    - Red / orange / yellow / purple are reserved for the magnitude scale.
    - Depth categories use the brand family (light -> deep).
    - Light tokens are shared by light mode AND by light bands in dark mode,
@@ -9,45 +9,45 @@
    ========================================================================== */
 
 /* ---- Light tokens (light mode, and light bands inside dark mode) ----
-   Palette: #2A0800 espresso, #775144 cocoa, #C09891 rose, #BEA8A7 mauve, #F4DBD8 blush */
+   Palette: #131313 night, #3C3C3C onyx, #646464 dim gray, #B5B5B5 silver, #F3F3F3 white smoke */
 :root,
 html[data-theme="dark"] .band-light {
   color-scheme: light;
-  --bg-page: #FBF1EF;
+  --bg-page: #FAFAFA;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #FBF1EF;
-  --bg-track: #EEDCD9;
-  --bg-hover: #F6E6E3;
-  --bg-header-glass: rgba(251, 241, 239, 0.88);
-  --grid-line: rgba(42, 8, 0, 0.05);
+  --bg-subtle: #F3F3F3;
+  --bg-track: #E4E4E4;
+  --bg-hover: #EBEBEB;
+  --bg-header-glass: rgba(250, 250, 250, 0.88);
+  --grid-line: rgba(19, 19, 19, 0.05);
 
-  --band-dark-bg: #FBF1EF;
-  --band-light-bg: #F4DBD8;
-  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(253, 247, 246, 0.92));
-  --glass-border: rgba(119, 81, 68, 0.16);
+  --band-dark-bg: #FAFAFA;
+  --band-light-bg: #F3F3F3;
+  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(250, 250, 250, 0.92));
+  --glass-border: rgba(60, 60, 60, 0.14);
   --flow-opacity: 0.35;
 
-  --text-primary: #2A0800;
-  --text-secondary: #775144;
-  --text-muted-on-subtle: #775144;
+  --text-primary: #131313;
+  --text-secondary: #646464;
+  --text-muted-on-subtle: #646464;
 
-  --border-hairline: rgba(119, 81, 68, 0.16);
-  --border-strong: rgba(119, 81, 68, 0.26);
-  --border-glow: rgba(119, 81, 68, 0.45);
-  --border-control: #A07C74;
+  --border-hairline: rgba(60, 60, 60, 0.14);
+  --border-strong: rgba(60, 60, 60, 0.24);
+  --border-glow: rgba(60, 60, 60, 0.45);
+  --border-control: #8A8A8A;
 
-  /* Primary accent: cocoa */
-  --color-accent: #775144;
-  --color-accent-hover: #2A0800;
-  --color-accent-link: #775144;
-  --color-accent-tint: #F4DBD8;
-  --color-accent-text: #775144;
+  /* Primary accent: onyx */
+  --color-accent: #3C3C3C;
+  --color-accent-hover: #131313;
+  --color-accent-link: #3C3C3C;
+  --color-accent-tint: #F3F3F3;
+  --color-accent-text: #3C3C3C;
   --color-on-accent: #FFFFFF;
 
-  /* Secondary accent: rose */
-  --color-teal: #C09891;
-  --color-teal-tint: #F4DBD8;
-  --color-teal-text: #775144;
+  /* Secondary accent: dim gray */
+  --color-teal: #646464;
+  --color-teal-tint: #F3F3F3;
+  --color-teal-text: #3C3C3C;
 
   /* Status tones (connection fallback / error banners only) */
   --color-red: #D7263D;
@@ -64,16 +64,16 @@ html[data-theme="dark"] .band-light {
   --mag-4: #7C4DDB;
 
   /* Depth scale: 1 = Dangkal, 2 = Menengah, 3 = Dalam (light -> deep) */
-  --depth-1: #C09891;
-  --depth-2: #775144;
-  --depth-3: #2A0800;
+  --depth-1: #B5B5B5;
+  --depth-2: #646464;
+  --depth-3: #131313;
 
-  --shadow-card: 0 1px 2px rgba(42, 8, 0, 0.05), 0 6px 20px rgba(42, 8, 0, 0.05);
-  --shadow-hover: 0 10px 28px rgba(42, 8, 0, 0.10);
-  --shadow-float: 0 24px 60px rgba(42, 8, 0, 0.16);
-  --shadow-thumb: 0 1px 3px rgba(42, 8, 0, 0.14), 0 0 0 1px rgba(42, 8, 0, 0.05);
+  --shadow-card: 0 1px 2px rgba(19, 19, 19, 0.05), 0 6px 20px rgba(19, 19, 19, 0.05);
+  --shadow-hover: 0 10px 28px rgba(19, 19, 19, 0.10);
+  --shadow-float: 0 24px 60px rgba(19, 19, 19, 0.16);
+  --shadow-thumb: 0 1px 3px rgba(19, 19, 19, 0.14), 0 0 0 1px rgba(19, 19, 19, 0.05);
 
-  --focus-ring: #775144;
+  --focus-ring: #3C3C3C;
 }
 
 :root {
@@ -90,42 +90,42 @@ html[data-theme="dark"] .band-light {
   --wave-h: clamp(48px, 8vw, 120px);
 }
 
-/* ---- Dark tokens (default theme): espresso + rose ---- */
+/* ---- Dark tokens (default theme): night + silver ---- */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg-page: #2A0800;
-  --bg-surface: #3B1A10;
-  --bg-subtle: #45231A;
-  --bg-track: #4F2D23;
-  --bg-hover: #5A372C;
-  --bg-header-glass: rgba(42, 8, 0, 0.86);
-  --grid-line: rgba(244, 219, 216, 0.06);
+  --bg-page: #131313;
+  --bg-surface: #1F1F1F;
+  --bg-subtle: #292929;
+  --bg-track: #333333;
+  --bg-hover: #3C3C3C;
+  --bg-header-glass: rgba(19, 19, 19, 0.86);
+  --grid-line: rgba(243, 243, 243, 0.06);
 
-  --band-dark-bg: #2A0800;
-  --band-light-bg: #F4DBD8;
-  --glass-bg: linear-gradient(160deg, rgba(119, 81, 68, 0.45), rgba(59, 26, 16, 0.78));
-  --glass-border: rgba(192, 152, 145, 0.20);
+  --band-dark-bg: #131313;
+  --band-light-bg: #F3F3F3;
+  --glass-bg: linear-gradient(160deg, rgba(60, 60, 60, 0.50), rgba(31, 31, 31, 0.80));
+  --glass-border: rgba(181, 181, 181, 0.18);
   --flow-opacity: 0.9;
 
-  --text-primary: #F4DBD8;
-  --text-secondary: #BEA8A7;
-  --text-muted-on-subtle: #BEA8A7;
+  --text-primary: #F3F3F3;
+  --text-secondary: #B5B5B5;
+  --text-muted-on-subtle: #B5B5B5;
 
-  --border-hairline: rgba(192, 152, 145, 0.16);
-  --border-strong: rgba(192, 152, 145, 0.26);
-  --border-glow: rgba(192, 152, 145, 0.55);
-  --border-control: #8A6457;
+  --border-hairline: rgba(181, 181, 181, 0.14);
+  --border-strong: rgba(181, 181, 181, 0.24);
+  --border-glow: rgba(181, 181, 181, 0.50);
+  --border-control: #757575;
 
-  --color-accent: #C09891;
-  --color-accent-hover: #F4DBD8;
-  --color-accent-link: #E3C2BD;
-  --color-accent-tint: rgba(192, 152, 145, 0.16);
-  --color-accent-text: #F4DBD8;
-  --color-on-accent: #2A0800;
+  --color-accent: #B5B5B5;
+  --color-accent-hover: #F3F3F3;
+  --color-accent-link: #D9D9D9;
+  --color-accent-tint: rgba(181, 181, 181, 0.14);
+  --color-accent-text: #F3F3F3;
+  --color-on-accent: #131313;
 
-  --color-teal: #BEA8A7;
-  --color-teal-tint: rgba(190, 168, 167, 0.16);
-  --color-teal-text: #F4DBD8;
+  --color-teal: #F3F3F3;
+  --color-teal-tint: rgba(243, 243, 243, 0.10);
+  --color-teal-text: #F3F3F3;
 
   --color-red: #F4566B;
   --color-red-tint: rgba(244, 86, 107, 0.14);
@@ -139,16 +139,16 @@ html[data-theme="dark"] {
   --mag-3: #F4566B;
   --mag-4: #B08CFF;
 
-  --depth-1: #F4DBD8;
-  --depth-2: #C09891;
-  --depth-3: #775144;
+  --depth-1: #F3F3F3;
+  --depth-2: #B5B5B5;
+  --depth-3: #646464;
 
-  --shadow-card: 0 1px 0 rgba(244, 219, 216, 0.03) inset, 0 10px 30px rgba(0, 0, 0, 0.30);
+  --shadow-card: 0 1px 0 rgba(243, 243, 243, 0.03) inset, 0 10px 30px rgba(0, 0, 0, 0.30);
   --shadow-hover: 0 14px 36px rgba(0, 0, 0, 0.40);
-  --shadow-float: 0 30px 70px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(192, 152, 145, 0.08);
-  --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(244, 219, 216, 0.10);
+  --shadow-float: 0 30px 70px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(181, 181, 181, 0.08);
+  --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(243, 243, 243, 0.10);
 
-  --focus-ring: #F4DBD8;
+  --focus-ring: #F3F3F3;
 }
 
 /* ==========================================================================
@@ -1068,11 +1068,11 @@ html[data-theme="dark"] .icon-moon {
   margin-inline: auto;
   border-radius: var(--radius-panel);
   background:
-    radial-gradient(ellipse at 50% 50%, #775144 0%, #3B1A10 58%, #2A0800 100%);
+    radial-gradient(ellipse at 50% 50%, #3C3C3C 0%, #1F1F1F 58%, #131313 100%);
   box-shadow:
-    0 30px 70px rgba(42, 8, 0, 0.35),
-    0 0 0 10px rgba(192, 152, 145, 0.16),
-    inset 0 0 60px rgba(244, 219, 216, 0.12);
+    0 30px 70px rgba(19, 19, 19, 0.35),
+    0 0 0 10px rgba(100, 100, 100, 0.14),
+    inset 0 0 60px rgba(243, 243, 243, 0.10);
   overflow: hidden;
   isolation: isolate;
 }
@@ -1083,8 +1083,8 @@ html[data-theme="dark"] .icon-moon {
   inset: -20%;
   z-index: -1;
   background:
-    radial-gradient(closest-side at 30% 30%, rgba(192, 152, 145, 0.35), transparent),
-    radial-gradient(closest-side at 75% 70%, rgba(244, 219, 216, 0.30), transparent);
+    radial-gradient(closest-side at 30% 30%, rgba(100, 100, 100, 0.35), transparent),
+    radial-gradient(closest-side at 75% 70%, rgba(181, 181, 181, 0.30), transparent);
   filter: blur(30px);
 }
 
@@ -1097,7 +1097,7 @@ html[data-theme="dark"] .icon-moon {
   aspect-ratio: 1;
   translate: -50% -50%;
   border-radius: 50%;
-  border: 1px solid rgba(244, 219, 216, 0.20);
+  border: 1px solid rgba(243, 243, 243, 0.18);
 }
 
 .radar-rings span:nth-child(1) { --size: 82%; }
@@ -1113,7 +1113,7 @@ html[data-theme="dark"] .icon-moon {
   aspect-ratio: 1;
   margin: -85% 0 0 -85%;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, rgba(244, 219, 216, 0.34), rgba(244, 219, 216, 0) 70deg, transparent 360deg);
+  background: conic-gradient(from 0deg, rgba(243, 243, 243, 0.30), rgba(243, 243, 243, 0) 70deg, transparent 360deg);
 }
 
 .radar-dots {
@@ -1142,11 +1142,11 @@ html[data-theme="dark"] .icon-moon {
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #F4DBD8;
+  color: #F3F3F3;
 }
 
 .radar-label span {
-  color: #BEA8A7;
+  color: #B5B5B5;
   letter-spacing: 0.04em;
   text-transform: none;
 }
