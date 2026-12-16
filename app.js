@@ -2,7 +2,7 @@
 
 /* ==========================================================================
    Pantau Gempa Indonesia - Interactive Seismic Dashboard (USGS API + Chart.js + Leaflet)
-   Seismic Control Room Edition
+   Wave Layout Edition (dark / light bands)
    ========================================================================== */
 
 const USGS_BASE_URL = 'https://earthquake.usgs.gov/fdsnws/event/1/query';
@@ -136,6 +136,14 @@ const mapState = {
   replayFrame: null
 };
 
+// Significant-quake carousel state
+const carousel = {
+  items: [],
+  index: 0,
+  timer: null,
+  paused: false
+};
+
 // Charts are drawn the first time their panel becomes visible so the entrance animation is seen
 const chartSeen = new Set();
 let lazyObserverActive = false;
@@ -224,6 +232,16 @@ function cacheDom() {
   dom.insightMap = document.getElementById('insight-map');
   dom.btnMapReplay = document.getElementById('btn-map-replay');
   dom.btnMapReplayLabel = document.getElementById('btn-map-replay-label');
+
+  dom.siteHeader = document.getElementById('site-header');
+  dom.heroChipText = document.getElementById('hero-chip-text');
+  dom.radarDots = document.getElementById('radar-dots');
+  dom.strongTimeline = document.getElementById('strong-timeline');
+  dom.carousel = document.getElementById('quake-carousel');
+  dom.carouselTrack = document.getElementById('carousel-track');
+  dom.carouselDots = document.getElementById('carousel-dots');
+  dom.carouselPrev = document.getElementById('carousel-prev');
+  dom.carouselNext = document.getElementById('carousel-next');
 }
 
 /* ==========================================================================
@@ -476,9 +494,17 @@ function getFallbackEvents(days) {
     .sort((a, b) => b.time - a.time);
 }
 
+const HERO_CHIP_TEXT = {
+  loading: 'Menghubungkan ke USGS FDSN',
+  live: 'Terhubung live ke USGS FDSN',
+  fallback: 'Menampilkan snapshot arsip USGS',
+  error: 'Koneksi USGS gagal'
+};
+
 function setConnectionStatus(mode, text) {
   dom.connectionStatus.setAttribute('data-state', mode);
   dom.connectionStatusText.textContent = text;
+  dom.heroChipText.textContent = HERO_CHIP_TEXT[mode] || text;
 }
 
 function showStateBanner(tone, title, message, showRetry = false) {
@@ -607,6 +633,7 @@ function applyFiltersAndRender() {
 
   renderLatestQuake();
   renderSeismograph(state.rawEvents);
+  renderRadar(state.rawEvents);
   renderSummaryAndSpotlight(filtered);
   renderSparklines(filtered);
 
@@ -632,7 +659,244 @@ function applyFiltersAndRender() {
     renderCharts(filtered);
   }
   renderMap(filtered, { animate: false });
+  renderStrongTimeline(filtered);
+  renderCarousel(filtered);
   renderCatalogTable();
+}
+
+/* ==========================================================================
+   Layout Widgets: Radar, Strongest-Quake Timeline, Significant Carousel
+   ========================================================================== */
+
+// Radar: the 40 most recent quakes placed by longitude/latitude inside the circle
+function renderRadar(events) {
+  dom.radarDots.textContent = '';
+  const recent = events.slice(0, 40);
+  recent.forEach((ev, i) => {
+    const x = (ev.lon - BBOX.minlongitude) / (BBOX.maxlongitude - BBOX.minlongitude);
+    const y = (BBOX.maxlatitude - ev.lat) / (BBOX.maxlatitude - BBOX.minlatitude);
+    const dot = document.createElement('span');
+    dot.className = 'radar-dot';
+    dot.setAttribute('data-mag', String(magLevel(ev.mag)));
+    dot.style.left = `${(14 + x * 72).toFixed(1)}%`;
+    dot.style.top = `${(28 + y * 44).toFixed(1)}%`;
+    dot.style.setProperty('--size', `${(5 + (ev.mag - 4) * 4).toFixed(1)}px`);
+    dot.style.setProperty('--delay', `${(i * 0.09).toFixed(2)}s`);
+    dom.radarDots.appendChild(dot);
+  });
+}
+
+// Timeline: the 4 strongest quakes in the current filter, shown in time order
+function renderStrongTimeline(events) {
+  const top = [...events]
+    .sort((a, b) => (b.mag - a.mag) || (b.time - a.time))
+    .slice(0, 4)
+    .sort((a, b) => a.time - b.time);
+  const peak = top.reduce((a, b) => (b.mag > a.mag ? b : a), top[0]);
+
+  dom.strongTimeline.textContent = '';
+  top.forEach((ev, i) => {
+    const li = document.createElement('li');
+    li.className = ev.id === peak.id ? 'tl-item is-peak' : 'tl-item';
+    li.setAttribute('data-mag', String(magLevel(ev.mag)));
+    li.style.setProperty('--i', String(i));
+
+    const node = document.createElement('span');
+    node.className = 'tl-node';
+    node.textContent = `M${ev.mag.toFixed(1)}`;
+
+    const date = document.createElement('time');
+    date.className = 'tl-date';
+    date.dateTime = new Date(ev.time).toISOString();
+    date.textContent = formatWibDateTime(ev.time);
+
+    const title = document.createElement('h3');
+    title.className = 'tl-title';
+    title.textContent = `M ${ev.mag.toFixed(1)} · ${ev.zone}`;
+
+    const place = document.createElement('p');
+    place.className = 'tl-place';
+    place.textContent = ev.place;
+
+    const desc = document.createElement('p');
+    desc.className = 'tl-desc';
+    desc.textContent = `Kedalaman ${ev.depth.toFixed(1)} km (${ev.depthCategory})`;
+
+    const link = document.createElement('a');
+    link.className = 'tl-link';
+    link.href = ev.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Detail USGS';
+
+    li.append(node, date, title, place, desc, link);
+    dom.strongTimeline.appendChild(li);
+  });
+}
+
+function buildQuakeCard(ev) {
+  const level = magLevel(ev.mag);
+  const card = document.createElement('article');
+  card.className = 'q-card';
+  card.setAttribute('data-mag', String(level));
+
+  const mag = document.createElement('div');
+  mag.className = 'q-card-mag num';
+  mag.textContent = `M ${ev.mag.toFixed(1)}`;
+
+  const place = document.createElement('p');
+  place.className = 'q-card-place';
+  place.textContent = ev.place;
+
+  const foot = document.createElement('div');
+  foot.className = 'q-card-foot';
+
+  const who = document.createElement('div');
+  who.className = 'q-card-who';
+  const avatar = document.createElement('span');
+  avatar.className = 'q-card-avatar';
+  avatar.textContent = ev.zone.split(/[\s&]+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  const meta = document.createElement('div');
+  meta.className = 'q-card-meta';
+  const metaTitle = document.createElement('strong');
+  metaTitle.textContent = ev.zone;
+  const metaTime = document.createElement('span');
+  metaTime.textContent = `${formatWibDateTime(ev.time)} · ${ev.depth.toFixed(0)} km`;
+  meta.append(metaTitle, metaTime);
+  who.append(avatar, meta);
+
+  // Intensity dots: one filled dot per step on the shared magnitude scale
+  const levelDots = document.createElement('div');
+  levelDots.className = 'q-card-level';
+  levelDots.setAttribute('aria-label', `Tingkat magnitudo ${level} dari 4`);
+  for (let i = 1; i <= 4; i += 1) {
+    const d = document.createElement('span');
+    if (i <= level) d.className = 'on';
+    levelDots.appendChild(d);
+  }
+
+  foot.append(who, levelDots);
+  card.append(mag, place, foot);
+  return card;
+}
+
+function renderCarousel(events) {
+  carousel.items = events
+    .filter((ev) => ev.mag >= 5.0)
+    .sort((a, b) => b.time - a.time)
+    .slice(0, 7);
+  carousel.index = 0;
+
+  dom.carouselTrack.textContent = '';
+  dom.carouselDots.textContent = '';
+
+  const hasItems = carousel.items.length > 0;
+  dom.carouselPrev.disabled = carousel.items.length < 2;
+  dom.carouselNext.disabled = carousel.items.length < 2;
+
+  if (!hasItems) {
+    const empty = document.createElement('p');
+    empty.className = 'carousel-empty';
+    empty.textContent = 'Tidak ada gempa M 5.0 ke atas pada filter ini.';
+    dom.carouselTrack.appendChild(empty);
+    stopCarouselTimer();
+    return;
+  }
+
+  carousel.items.forEach((ev, i) => {
+    const card = buildQuakeCard(ev);
+    card.addEventListener('click', () => {
+      if (i !== carousel.index) goToCarousel(i);
+    });
+    dom.carouselTrack.appendChild(card);
+
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'carousel-dot';
+    dot.setAttribute('aria-label', `Tampilkan gempa ${i + 1}`);
+    dot.addEventListener('click', () => goToCarousel(i));
+    dom.carouselDots.appendChild(dot);
+  });
+
+  updateCarousel();
+  startCarouselTimer();
+}
+
+function updateCarousel() {
+  const n = carousel.items.length;
+  const cards = dom.carouselTrack.querySelectorAll('.q-card');
+  cards.forEach((card, i) => {
+    const rel = (i - carousel.index + n) % n;
+    card.classList.remove('is-active', 'is-prev', 'is-next');
+    if (rel === 0) card.classList.add('is-active');
+    else if (rel === 1) card.classList.add('is-next');
+    else if (rel === n - 1) card.classList.add('is-prev');
+    card.setAttribute('aria-hidden', String(rel !== 0));
+  });
+  dom.carouselDots.querySelectorAll('.carousel-dot').forEach((dot, i) => {
+    dot.setAttribute('aria-current', String(i === carousel.index));
+  });
+}
+
+function goToCarousel(index) {
+  const n = carousel.items.length;
+  if (n === 0) return;
+  carousel.index = (index + n) % n;
+  updateCarousel();
+}
+
+function stopCarouselTimer() {
+  if (carousel.timer) clearInterval(carousel.timer);
+  carousel.timer = null;
+}
+
+function startCarouselTimer() {
+  stopCarouselTimer();
+  if (prefersReducedMotion() || carousel.items.length < 2) return;
+  carousel.timer = setInterval(() => {
+    if (!carousel.paused && !document.hidden) goToCarousel(carousel.index + 1);
+  }, 6000);
+}
+
+/* ==========================================================================
+   Decorative flowing light lines in dark bands
+   ========================================================================== */
+
+function decorateFlowBands() {
+  const ns = 'http://www.w3.org/2000/svg';
+  document.querySelectorAll('[data-flow]').forEach((band, b) => {
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('class', 'flow-lines');
+    svg.setAttribute('viewBox', '0 0 1440 700');
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+
+    const gradId = `flow-grad-${b}`;
+    svg.innerHTML = `<defs><linearGradient id="${gradId}" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" style="stop-color: var(--color-accent); stop-opacity: 0"/>
+      <stop offset="0.42" style="stop-color: var(--color-accent); stop-opacity: 0"/>
+      <stop offset="0.7" style="stop-color: var(--color-accent); stop-opacity: 0.9"/>
+      <stop offset="1" style="stop-color: var(--color-teal); stop-opacity: 0.1"/>
+    </linearGradient></defs>`;
+
+    const baseY = b % 2 === 0 ? 470 : 300;
+    for (let i = 0; i < 6; i += 1) {
+      const y = baseY + i * 22;
+      const path = document.createElementNS(ns, 'path');
+      path.setAttribute('d', `M-60 ${y} C 300 ${y - 220 + i * 18}, 700 ${y + 200 - i * 12}, 1500 ${y - 120 + i * 10}`);
+      path.setAttribute('class', i === 2 ? 'flow-path is-thick' : 'flow-path');
+      path.setAttribute('stroke', `url(#${gradId})`);
+      path.style.setProperty('--dur', `${14 + i * 3}s`);
+      svg.appendChild(path);
+    }
+    band.prepend(svg);
+  });
+}
+
+function bindHeaderScroll() {
+  const update = () => dom.siteHeader.classList.toggle('is-scrolled', window.scrollY > 24);
+  window.addEventListener('scroll', update, { passive: true });
+  update();
 }
 
 /* ==========================================================================
@@ -1614,7 +1878,7 @@ function initScrollEffects() {
   // 1) Panels fade and slide in as they enter the viewport
   if (!prefersReducedMotion()) {
     dom.html.classList.add('reveal-on');
-    const targets = document.querySelectorAll('.kpi-card, .filter-bar, .viz-panel, .side-panel, .catalog-panel, .source-card');
+    const targets = document.querySelectorAll('.kpi-card, .filter-bar, .viz-panel, .catalog-panel, .source-card, .mag-tiles, .section-head, .radar, .quake-carousel, .source-emblem');
     const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -1781,6 +2045,13 @@ function bindEvents() {
     renderCatalogTable(previous);
   });
 
+  dom.carouselPrev.addEventListener('click', () => goToCarousel(carousel.index - 1));
+  dom.carouselNext.addEventListener('click', () => goToCarousel(carousel.index + 1));
+  dom.carousel.addEventListener('mouseenter', () => { carousel.paused = true; });
+  dom.carousel.addEventListener('mouseleave', () => { carousel.paused = false; });
+  dom.carousel.addEventListener('focusin', () => { carousel.paused = true; });
+  dom.carousel.addEventListener('focusout', () => { carousel.paused = false; });
+
   dom.btnMapReplay.addEventListener('click', () => {
     if (!mapState.map) return;
     renderMap(state.filteredEvents, { animate: true });
@@ -1794,6 +2065,8 @@ function bindEvents() {
 document.addEventListener('DOMContentLoaded', () => {
   cacheDom();
   initTheme();
+  decorateFlowBands();
+  bindHeaderScroll();
   bindEvents();
   initScrollEffects();
   loadPeriodData(state.days);

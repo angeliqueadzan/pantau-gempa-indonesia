@@ -7,7 +7,7 @@
   <meta name="description" content="Dashboard visualisasi data gempa bumi real-time di wilayah Indonesia bersumber dari USGS Earthquake API.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
@@ -17,11 +17,15 @@
 <body>
   <a href="#main-content" class="skip-link">Langsung ke konten utama</a>
 
-  <header class="site-header">
+  <!-- ================= Header ================= -->
+  <header class="site-header" id="site-header">
     <div class="container header-inner">
       <div class="brand-block">
         <a href="#main-content" class="brand-name">
-          Pantau Gempa <span class="brand-region">Indonesia</span>
+          <svg class="brand-logo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+            <path d="M2 17h6l3-9 5 17 4-12 2 4h8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Pantau Gempa <span class="brand-region">Indonesia</span></span>
         </a>
         <span class="status-pill" id="connection-status" data-state="loading" aria-live="polite">
           <span class="status-dot" aria-hidden="true"></span>
@@ -31,21 +35,15 @@
 
       <div class="header-actions">
         <nav class="primary-nav" id="primary-nav" aria-label="Navigasi bagian dashboard">
+          <a href="#ringkasan">Ringkasan</a>
           <a href="#peta">Peta</a>
           <a href="#tren">Tren</a>
-          <a href="#sebaran">Sebaran</a>
-          <a href="#korelasi">Korelasi</a>
+          <a href="#kronologi">Kronologi</a>
           <a href="#katalog">Katalog</a>
           <a href="#sumber">Sumber</a>
         </nav>
 
-        <button
-          type="button"
-          class="btn-utility"
-          id="theme-toggle"
-          aria-pressed="true"
-          aria-label="Ubah ke mode terang"
-        >
+        <button type="button" class="btn-utility" id="theme-toggle" aria-pressed="true" aria-label="Ubah ke mode terang">
           <svg class="icon-svg icon-moon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
             <path d="M16.5 11.8A6.8 6.8 0 0 1 8.2 3.5a6.8 6.8 0 1 0 8.3 8.3Z" stroke-linejoin="round"/>
           </svg>
@@ -56,37 +54,36 @@
           <span id="theme-toggle-label">Terang</span>
         </button>
 
-        <button
-          type="button"
-          class="btn-utility nav-menu-btn"
-          id="nav-toggle"
-          aria-expanded="false"
-          aria-controls="mobile-nav-drawer"
-        >
+        <button type="button" class="btn-utility nav-menu-btn" id="nav-toggle" aria-expanded="false" aria-controls="mobile-nav-drawer">
           <span>Menu</span>
         </button>
       </div>
     </div>
 
     <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Navigasi seluler" hidden>
+      <a href="#ringkasan">Ringkasan Data</a>
       <a href="#peta">Peta Episenter</a>
       <a href="#tren">Tren Waktu</a>
       <a href="#sebaran">Sebaran Zona &amp; Kedalaman</a>
       <a href="#korelasi">Korelasi Kedalaman &amp; Magnitudo</a>
+      <a href="#kronologi">Kronologi Gempa Terkuat</a>
       <a href="#katalog">Katalog Kejadian</a>
       <a href="#sumber">Sumber Data</a>
     </nav>
   </header>
 
   <main id="main-content" tabindex="-1">
-    <section class="hero-section container">
-      <div class="hero-grid">
+
+    <!-- ================= 1. Hero (dark band) ================= -->
+    <section class="band band-dark hero-section" data-flow="hero">
+      <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="hero-kicker">Pemantauan Seismik USGS · M &gt;= 4.0</p>
-          <h1>Aktivitas Gempa Bumi Indonesia</h1>
+          <p class="kicker">Pemantauan Seismik USGS · M &gt;= 4.0</p>
+          <h1>Memantau Getaran <span class="text-accent">Nusantara</span> secara <em class="serif-em">Real-time</em></h1>
           <p class="hero-summary" id="lead-summary">
             Visualisasi data gempa bumi nyata dari katalog FDSN USGS untuk wilayah Indonesia dan perairan Nusantara.
           </p>
+
           <div class="latest-quake" id="latest-quake" hidden>
             <span class="pulse-dot" aria-hidden="true"></span>
             <span class="latest-label">Gempa terbaru</span>
@@ -94,420 +91,502 @@
             <span class="latest-ago num" id="latest-ago">--</span>
             <span class="latest-place" id="latest-place">--</span>
           </div>
+
+          <div class="hero-cta">
+            <a href="#peta" class="btn-pill btn-pill-outline">
+              Jelajahi Peta
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="#katalog" class="btn-pill btn-pill-ghost">Lihat Katalog</a>
+          </div>
+
           <div class="hero-meta-row">
             <span class="meta-item">Cakupan 11° LS - 6° LU, 95° BT - 141° BT</span>
             <span class="meta-divider" aria-hidden="true">·</span>
-            <span class="meta-item">
-              Diperbarui <time id="last-updated" class="num" datetime="">Memuat data...</time>
-            </span>
+            <span class="meta-item">Diperbarui <time id="last-updated" class="num" datetime="">Memuat data...</time></span>
           </div>
         </div>
 
-        <aside class="focal-event" id="focal-event" aria-labelledby="focal-heading">
-          <div class="focal-header">
-            <h2 id="focal-heading">Gempa Terkuat</h2>
-            <span class="mag-tag" id="focal-severity">Memuat</span>
-          </div>
-          <div class="focal-body" id="focal-body">
-            <div class="focal-magnitude-row">
+        <div class="hero-devices">
+          <aside class="device device-back focal-event" id="focal-event" aria-labelledby="focal-heading">
+            <div class="device-notch" aria-hidden="true"></div>
+            <div class="focal-header">
+              <h2 id="focal-heading">Gempa Terkuat</h2>
+              <span class="mag-tag" id="focal-severity">Memuat</span>
+            </div>
+            <div class="focal-body" id="focal-body">
               <span class="focal-mag-value num" id="focal-mag">M --</span>
               <span class="focal-depth num" id="focal-depth">-- km</span>
+              <p class="focal-place" id="focal-place">Mengambil catatan kejadian terbesar...</p>
+              <div class="focal-meta">
+                <span id="focal-time" class="num">--</span>
+                <span id="focal-zone">--</span>
+              </div>
+              <a id="focal-link" class="focal-external-link" href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener noreferrer">
+                <span>Buka halaman USGS</span>
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h7v7M13 3 6.5 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
             </div>
-            <p class="focal-place" id="focal-place">Mengambil catatan kejadian terbesar...</p>
-            <div class="focal-meta">
-              <span id="focal-time" class="num">--</span>
-              <span class="meta-divider" aria-hidden="true">·</span>
-              <span id="focal-zone">--</span>
+          </aside>
+
+          <figure class="device device-front seismo-monitor" aria-labelledby="seismo-caption">
+            <div class="device-notch" aria-hidden="true"></div>
+            <p class="device-title">Monitor Seismik</p>
+            <div class="seismo-screen" aria-hidden="true">
+              <svg class="seismo-svg" id="seismo-svg" viewBox="0 0 2400 100" preserveAspectRatio="none">
+                <path class="seismo-path" id="seismo-path" d="M0 50 H2400"></path>
+              </svg>
+              <span class="seismo-scan"></span>
             </div>
-            <a id="focal-link" class="focal-external-link" href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener noreferrer">
-              <span>Buka halaman USGS</span>
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                <path d="M6 3h7v7M13 3 6.5 9.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </a>
-          </div>
-        </aside>
-      </div>
+            <figcaption class="seismo-caption" id="seismo-caption">
+              <span class="seismo-rec"><span class="rec-dot" aria-hidden="true"></span>SEISMOGRAF</span>
+              <span id="seismo-note">Jejak gempa terakhir · tinggi lonjakan sebanding magnitudo</span>
+            </figcaption>
+          </figure>
 
-      <figure class="seismo-monitor" aria-labelledby="seismo-caption">
-        <div class="seismo-screen" aria-hidden="true">
-          <svg class="seismo-svg" id="seismo-svg" viewBox="0 0 2400 100" preserveAspectRatio="none">
-            <path class="seismo-path" id="seismo-path" d="M0 50 H2400"></path>
-          </svg>
-          <span class="seismo-scan"></span>
-        </div>
-        <figcaption class="seismo-caption" id="seismo-caption">
-          <span class="seismo-rec"><span class="rec-dot" aria-hidden="true"></span>SEISMOGRAF</span>
-          <span id="seismo-note">Jejak gempa terakhir · tinggi lonjakan sebanding magnitudo</span>
-        </figcaption>
-      </figure>
-
-      <div class="kpi-grid" aria-label="Ringkasan angka kunci gempa">
-        <div class="kpi-card">
-          <div class="kpi-head">
-            <span class="kpi-label">Total Kejadian</span>
-            <span class="kpi-icon kpi-icon-accent" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M2.5 10h3l2-5.5 3.5 11 2.5-6.5 1.5 1h2.5" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
+          <div class="hero-chip" aria-hidden="true">
+            <span class="hero-chip-dot"></span>
+            <span id="hero-chip-text">Menghubungkan ke USGS FDSN</span>
           </div>
-          <strong class="kpi-value num" id="kpi-total">0</strong>
-          <span class="kpi-note" id="kpi-total-note">Pada periode dan wilayah terpilih</span>
-          <svg class="kpi-spark" id="spark-total" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg>
-        </div>
-
-        <div class="kpi-card">
-          <div class="kpi-head">
-            <span class="kpi-label">Signifikan (M &gt;= 5.0)</span>
-            <span class="kpi-icon kpi-icon-red" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
-                <circle cx="10" cy="10" r="7"/>
-                <circle cx="10" cy="10" r="3"/>
-              </svg>
-            </span>
-          </div>
-          <strong class="kpi-value num" id="kpi-significant">0</strong>
-          <span class="kpi-note" id="kpi-significant-note">Proporsi terhadap total kejadian</span>
-          <svg class="kpi-spark" id="spark-significant" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg>
-        </div>
-
-        <div class="kpi-card">
-          <div class="kpi-head">
-            <span class="kpi-label">Rata-Rata Kedalaman</span>
-            <span class="kpi-icon kpi-icon-amber" aria-hidden="true">
-              <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
-                <path d="M10 3.5v13M6.5 13l3.5 3.5L13.5 13M4 3.5h12" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </span>
-          </div>
-          <strong class="kpi-value num" id="kpi-depth">0 km</strong>
-          <span class="kpi-note" id="kpi-depth-note">Kategori kedalaman dominan</span>
-          <svg class="kpi-spark" id="spark-depth" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg>
         </div>
       </div>
     </section>
 
-    <section class="filter-section container" aria-label="Penyaringan data gempa">
-      <div class="filter-bar">
-        <div class="filter-field filter-field-period">
-          <span class="field-label" id="label-period">Periode Waktu</span>
-          <div class="segmented-control" role="group" aria-labelledby="label-period" id="period-group">
-            <button type="button" class="seg-btn" data-days="30" aria-pressed="false">30 Hari</button>
-            <button type="button" class="seg-btn" data-days="90" aria-pressed="false">90 Hari</button>
-            <button type="button" class="seg-btn" data-days="180" aria-pressed="true">180 Hari</button>
+    <!-- ================= 2. Ringkasan (light band) ================= -->
+    <section class="band band-light about-section" id="ringkasan" aria-labelledby="heading-ringkasan">
+      <svg class="wave wave-top" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V70C180 10 360 0 560 40s420 90 620 40 220-70 260-60v80Z"/></svg>
+      <div class="container about-grid">
+        <div class="radar" aria-label="Radar posisi 40 gempa terakhir di wilayah Indonesia" role="img" id="radar">
+          <div class="radar-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="radar-sweep" aria-hidden="true"></div>
+          <div class="radar-dots" id="radar-dots" aria-hidden="true"></div>
+          <p class="radar-label">40 gempa terakhir<br><span>posisi relatif episenter</span></p>
+        </div>
+
+        <div class="about-copy">
+          <p class="kicker">Ringkasan Data</p>
+          <h2 class="display" id="heading-ringkasan">Data adalah medium kami.<br>Kewaspadaan adalah <em>tujuannya.</em></h2>
+          <p class="lead">
+            Setiap titik pada dashboard ini adalah kejadian gempa nyata yang tercatat USGS. Angka di bawah dihitung ulang setiap kali filter diubah.
+          </p>
+
+          <div class="kpi-grid" aria-label="Ringkasan angka kunci gempa">
+            <div class="kpi-card">
+              <strong class="kpi-value num" id="kpi-total">0</strong>
+              <span class="kpi-label">Total Kejadian</span>
+              <span class="kpi-note" id="kpi-total-note">Pada periode dan wilayah terpilih</span>
+              <svg class="kpi-spark" id="spark-total" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+            </div>
+            <div class="kpi-card">
+              <strong class="kpi-value num" id="kpi-significant">0</strong>
+              <span class="kpi-label">Signifikan (M &gt;= 5.0)</span>
+              <span class="kpi-note" id="kpi-significant-note">Proporsi terhadap total kejadian</span>
+              <svg class="kpi-spark" id="spark-significant" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+            </div>
+            <div class="kpi-card">
+              <strong class="kpi-value num" id="kpi-depth">0 km</strong>
+              <span class="kpi-label">Rata-Rata Kedalaman</span>
+              <span class="kpi-note" id="kpi-depth-note">Kategori kedalaman dominan</span>
+              <svg class="kpi-spark" id="spark-depth" viewBox="0 0 120 32" preserveAspectRatio="none" aria-hidden="true"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <svg class="wave wave-bottom" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0v60c220 50 420 60 640 20s440-80 600-50 200 40 200 40V0Z"/></svg>
+    </section>
+
+    <!-- ================= 3. Skala magnitudo + filter (dark band) ================= -->
+    <section class="band band-dark scale-section" id="skala" aria-labelledby="heading-skala" data-flow="scale">
+      <div class="container scale-grid">
+        <div class="section-head">
+          <p class="kicker">Distribusi Skala</p>
+          <h2 class="display" id="heading-skala">Skala magnitudo <em>tercatat.</em></h2>
+          <p class="lead">
+            Mayoritas gempa yang terekam berada pada rentang M 4.0 hingga 4.9. Gempa dangkal dengan magnitudo M &gt;= 6.0 membawa risiko guncangan permukaan terbesar.
+          </p>
+        </div>
+
+        <div class="mag-tiles" id="mag-bars" aria-label="Sebaran jumlah kejadian per kelas magnitudo">
+          <div class="mag-tile mag-bar-item tile-main" data-mag="1">
+            <span class="tile-icon num">M4.0</span>
+            <span class="tile-name">Ringan</span>
+            <span class="tile-range">M 4.0 - 4.4</span>
+            <div class="mag-track"><div class="mag-fill" data-mag="1" id="mag-fill-40"></div></div>
+            <span class="num mag-bar-val" id="mag-count-40">0</span>
+          </div>
+          <div class="mag-tile mag-bar-item" data-mag="2">
+            <span class="tile-icon num">M4.5</span>
+            <span class="tile-name">Sedang</span>
+            <span class="tile-range">M 4.5 - 4.9</span>
+            <div class="mag-track"><div class="mag-fill" data-mag="2" id="mag-fill-45"></div></div>
+            <span class="num mag-bar-val" id="mag-count-45">0</span>
+          </div>
+          <div class="mag-tile mag-bar-item" data-mag="3">
+            <span class="tile-icon num">M5.0</span>
+            <span class="tile-name">Signifikan</span>
+            <span class="tile-range">M 5.0 - 5.9</span>
+            <div class="mag-track"><div class="mag-fill" data-mag="3" id="mag-fill-50"></div></div>
+            <span class="num mag-bar-val" id="mag-count-50">0</span>
+          </div>
+          <div class="mag-tile mag-bar-item" data-mag="4">
+            <span class="tile-icon num">M6.0</span>
+            <span class="tile-name">Kuat</span>
+            <span class="tile-range">M &gt;= 6.0</span>
+            <div class="mag-track"><div class="mag-fill" data-mag="4" id="mag-fill-60"></div></div>
+            <span class="num mag-bar-val" id="mag-count-60">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="container filter-section" aria-label="Penyaringan data gempa">
+        <div class="filter-bar">
+          <div class="filter-field filter-field-period">
+            <span class="field-label" id="label-period">Periode Waktu</span>
+            <div class="segmented-control" role="group" aria-labelledby="label-period" id="period-group">
+              <button type="button" class="seg-btn" data-days="30" aria-pressed="false">30 Hari</button>
+              <button type="button" class="seg-btn" data-days="90" aria-pressed="false">90 Hari</button>
+              <button type="button" class="seg-btn" data-days="180" aria-pressed="true">180 Hari</button>
+            </div>
+          </div>
+
+          <div class="filter-field">
+            <label for="filter-min-mag">Magnitudo Minimum</label>
+            <select id="filter-min-mag" name="minMag">
+              <option value="4.0" selected>M &gt;= 4.0 (Semua)</option>
+              <option value="4.5">M &gt;= 4.5</option>
+              <option value="5.0">M &gt;= 5.0 (Signifikan)</option>
+              <option value="6.0">M &gt;= 6.0 (Kuat)</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="filter-zone">Zona Seismik</label>
+            <select id="filter-zone" name="zone">
+              <option value="all" selected>Semua Wilayah</option>
+              <option value="Bali & Nusa Tenggara">Bali &amp; Nusa Tenggara</option>
+              <option value="Maluku & Laut Banda">Maluku &amp; Laut Banda</option>
+              <option value="Sumatera">Sumatera</option>
+              <option value="Papua">Papua</option>
+              <option value="Sulawesi">Sulawesi</option>
+              <option value="Jawa & Selat Sunda">Jawa &amp; Selat Sunda</option>
+              <option value="Kalimantan">Kalimantan</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="filter-depth">Kategori Kedalaman</label>
+            <select id="filter-depth" name="depth">
+              <option value="all" selected>Semua Kedalaman</option>
+              <option value="Dangkal">Dangkal (&lt; 70 km)</option>
+              <option value="Menengah">Menengah (70 - 300 km)</option>
+              <option value="Dalam">Dalam (&gt; 300 km)</option>
+            </select>
+          </div>
+
+          <div class="filter-actions">
+            <button type="button" class="btn-secondary" id="btn-reset-filters">Reset</button>
+            <button type="button" class="btn-primary" id="btn-refresh-live">Muat Ulang Live</button>
           </div>
         </div>
 
-        <div class="filter-field">
-          <label for="filter-min-mag">Magnitudo Minimum</label>
-          <select id="filter-min-mag" name="minMag">
-            <option value="4.0" selected>M &gt;= 4.0 (Semua)</option>
-            <option value="4.5">M &gt;= 4.5</option>
-            <option value="5.0">M &gt;= 5.0 (Signifikan)</option>
-            <option value="6.0">M &gt;= 6.0 (Kuat)</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="filter-zone">Zona Seismik</label>
-          <select id="filter-zone" name="zone">
-            <option value="all" selected>Semua Wilayah</option>
-            <option value="Bali & Nusa Tenggara">Bali &amp; Nusa Tenggara</option>
-            <option value="Maluku & Laut Banda">Maluku &amp; Laut Banda</option>
-            <option value="Sumatera">Sumatera</option>
-            <option value="Papua">Papua</option>
-            <option value="Sulawesi">Sulawesi</option>
-            <option value="Jawa & Selat Sunda">Jawa &amp; Selat Sunda</option>
-            <option value="Kalimantan">Kalimantan</option>
-          </select>
-        </div>
-
-        <div class="filter-field">
-          <label for="filter-depth">Kategori Kedalaman</label>
-          <select id="filter-depth" name="depth">
-            <option value="all" selected>Semua Kedalaman</option>
-            <option value="Dangkal">Dangkal (&lt; 70 km)</option>
-            <option value="Menengah">Menengah (70 - 300 km)</option>
-            <option value="Dalam">Dalam (&gt; 300 km)</option>
-          </select>
-        </div>
-
-        <div class="filter-actions">
-          <button type="button" class="btn-secondary" id="btn-reset-filters">Reset</button>
-          <button type="button" class="btn-primary" id="btn-refresh-live">Muat Ulang Live</button>
+        <div id="state-banner" class="state-banner" role="status" aria-live="polite" hidden>
+          <div class="state-banner-content">
+            <strong id="state-banner-title">Memuat data</strong>
+            <p id="state-banner-message"></p>
+          </div>
+          <button type="button" class="btn-secondary" id="state-banner-action" hidden>Coba Muat Ulang</button>
         </div>
       </div>
 
-      <div id="state-banner" class="state-banner" role="status" aria-live="polite" hidden>
-        <div class="state-banner-content">
-          <strong id="state-banner-title">Memuat data</strong>
-          <p id="state-banner-message"></p>
-        </div>
-        <button type="button" class="btn-secondary" id="state-banner-action" hidden>Coba Muat Ulang</button>
+      <div id="empty-state" class="empty-state container" hidden>
+        <h2>Tidak ada gempa yang cocok dengan filter ini</h2>
+        <p id="empty-state-reason">Ubah kriteria magnitudo, zona, atau kedalaman untuk melihat catatan seismik yang tersedia.</p>
+        <button type="button" class="btn-primary" id="btn-empty-reset">Reset Semua Filter</button>
       </div>
     </section>
-
-    <div id="empty-state" class="empty-state container" hidden>
-      <h2>Tidak ada gempa yang cocok dengan filter ini</h2>
-      <p id="empty-state-reason">Ubah kriteria magnitudo, zona, atau kedalaman untuk melihat catatan seismik yang tersedia.</p>
-      <button type="button" class="btn-primary" id="btn-empty-reset">Reset Semua Filter</button>
-    </div>
 
     <div id="dashboard-visuals">
-      <section class="viz-section container" id="peta" aria-labelledby="heading-peta">
-        <article class="viz-panel map-panel">
-          <header class="viz-header">
-            <div>
-              <p class="viz-tag">Peta Episenter · Leaflet</p>
-              <h2 id="heading-peta">Di mana saja gempa terjadi?</h2>
+      <!-- ================= 4. Visualisasi (dark band) ================= -->
+      <div class="band band-dark viz-band">
+        <section class="viz-section container" id="peta" aria-labelledby="heading-peta">
+          <div class="section-row">
+            <div class="section-head">
+              <p class="kicker">Peta Episenter · Leaflet</p>
+              <h2 class="display" id="heading-peta">Di mana bumi <em>bergetar?</em></h2>
             </div>
-            <button type="button" class="btn-secondary btn-replay" id="btn-map-replay">
+            <button type="button" class="btn-pill btn-pill-outline btn-replay" id="btn-map-replay">
               <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 2.8v10.4L13 8 4 2.8Z"/></svg>
               <span id="btn-map-replay-label">Putar Ulang Kronologi</span>
             </button>
-          </header>
-          <div class="map-stage">
-            <div id="quake-map" class="quake-map" role="region" aria-label="Peta interaktif sebaran episenter gempa di Indonesia"></div>
-            <div class="map-overlay map-clock num" id="map-clock" aria-live="off" hidden>--</div>
-            <div class="map-overlay map-legend" aria-label="Legenda skala magnitudo">
-              <span class="legend-title">Magnitudo</span>
-              <span class="legend-item"><span class="legend-dot" data-mag="1"></span>4.0+</span>
-              <span class="legend-item"><span class="legend-dot" data-mag="2"></span>4.5+</span>
-              <span class="legend-item"><span class="legend-dot" data-mag="3"></span>5.0+</span>
-              <span class="legend-item"><span class="legend-dot" data-mag="4"></span>6.0+</span>
-            </div>
           </div>
-          <p class="viz-insight" id="insight-map">Memuat peta episenter...</p>
-        </article>
-      </section>
+          <article class="viz-panel map-panel">
+            <div class="map-stage">
+              <div id="quake-map" class="quake-map" role="region" aria-label="Peta interaktif sebaran episenter gempa di Indonesia"></div>
+              <div class="map-overlay map-clock num" id="map-clock" aria-live="off" hidden>--</div>
+              <div class="map-overlay map-legend" aria-label="Legenda skala magnitudo">
+                <span class="legend-title">Magnitudo</span>
+                <span class="legend-item"><span class="legend-dot" data-mag="1"></span>4.0+</span>
+                <span class="legend-item"><span class="legend-dot" data-mag="2"></span>4.5+</span>
+                <span class="legend-item"><span class="legend-dot" data-mag="3"></span>5.0+</span>
+                <span class="legend-item"><span class="legend-dot" data-mag="4"></span>6.0+</span>
+              </div>
+            </div>
+            <p class="viz-insight" id="insight-map">Memuat peta episenter...</p>
+          </article>
+        </section>
 
-      <section class="viz-section container" id="tren" aria-labelledby="heading-tren">
-        <article class="viz-panel">
-          <header class="viz-header">
-            <div>
-              <p class="viz-tag">Visualisasi 01 · Line Chart</p>
-              <h2 id="heading-tren">Kapan aktivitas gempa paling tinggi terjadi?</h2>
+        <section class="viz-section container" id="tren" aria-labelledby="heading-tren">
+          <div class="section-row">
+            <div class="section-head">
+              <p class="kicker">Visualisasi 01 · Line Chart</p>
+              <h2 class="display" id="heading-tren">Kapan aktivitas <em>memuncak?</em></h2>
             </div>
             <p class="viz-hint">Klik label legend untuk menyembunyikan atau menampilkan seri data.</p>
-          </header>
-          <div class="chart-stage chart-stage-wide">
-            <canvas id="chart-timeline" role="img" aria-label="Grafik garis tren frekuensi gempa Indonesia dari waktu ke waktu"></canvas>
           </div>
-          <p class="viz-insight" id="insight-timeline">Menghitung ringkasan tren waktu...</p>
-        </article>
-      </section>
-
-      <section class="viz-section container" id="sebaran" aria-labelledby="heading-sebaran">
-        <div class="asymmetric-grid-7-5">
           <article class="viz-panel">
-            <header class="viz-header">
-              <div>
-                <p class="viz-tag">Visualisasi 02 · Horizontal Bar</p>
-                <h2 id="heading-sebaran">Wilayah mana yang paling sering diguncang gempa?</h2>
-              </div>
-            </header>
-            <div class="chart-stage chart-stage-medium">
-              <canvas id="chart-zones" role="img" aria-label="Grafik batang jumlah gempa per zona seismik Indonesia"></canvas>
+            <div class="chart-stage chart-stage-wide">
+              <canvas id="chart-timeline" role="img" aria-label="Grafik garis tren frekuensi gempa Indonesia dari waktu ke waktu"></canvas>
             </div>
-            <p class="viz-insight" id="insight-zones">Menghitung sebaran zona seismik...</p>
+            <p class="viz-insight" id="insight-timeline">Menghitung ringkasan tren waktu...</p>
           </article>
+        </section>
 
-          <article class="viz-panel">
-            <header class="viz-header">
-              <div>
-                <p class="viz-tag">Visualisasi 03 · Doughnut</p>
-                <h2>Seberapa dalam pusat gempa yang terjadi?</h2>
-              </div>
-            </header>
-            <div class="chart-stage chart-stage-doughnut">
-              <canvas id="chart-depth" role="img" aria-label="Grafik donat proporsi kedalaman gempa dangkal, menengah, dan dalam"></canvas>
+        <section class="viz-section container" id="sebaran" aria-labelledby="heading-sebaran">
+          <div class="section-row">
+            <div class="section-head">
+              <p class="kicker">Visualisasi 02 &amp; 03 · Bar &amp; Doughnut</p>
+              <h2 class="display" id="heading-sebaran">Wilayah dan kedalaman <em>paling aktif.</em></h2>
             </div>
-            <dl class="depth-breakdown" id="depth-breakdown" aria-label="Rincian kategori kedalaman">
-              <div class="depth-row">
-                <dt><span class="swatch" data-depth="1" aria-hidden="true"></span>Dangkal (&lt; 70 km)</dt>
-                <dd class="num" id="depth-stat-dangkal">0 (0%)</dd>
+          </div>
+          <div class="split-grid">
+            <article class="viz-panel">
+              <header class="viz-header">
+                <h3>Wilayah mana yang paling sering diguncang gempa?</h3>
+              </header>
+              <div class="chart-stage chart-stage-medium">
+                <canvas id="chart-zones" role="img" aria-label="Grafik batang jumlah gempa per zona seismik Indonesia"></canvas>
               </div>
-              <div class="depth-row">
-                <dt><span class="swatch" data-depth="2" aria-hidden="true"></span>Menengah (70 - 300 km)</dt>
-                <dd class="num" id="depth-stat-menengah">0 (0%)</dd>
-              </div>
-              <div class="depth-row">
-                <dt><span class="swatch" data-depth="3" aria-hidden="true"></span>Dalam (&gt; 300 km)</dt>
-                <dd class="num" id="depth-stat-dalam">0 (0%)</dd>
-              </div>
-            </dl>
-            <p class="viz-insight" id="insight-depth">Menghitung komposisi kedalaman...</p>
-          </article>
-        </div>
-      </section>
+              <p class="viz-insight" id="insight-zones">Menghitung sebaran zona seismik...</p>
+            </article>
 
-      <section class="viz-section container" id="korelasi" aria-labelledby="heading-korelasi">
-        <div class="asymmetric-grid-5-7">
-          <aside class="side-panel">
-            <div>
-              <p class="viz-tag">Distribusi Skala</p>
-              <h2>Kelas Magnitudo</h2>
-              <p class="side-description">
-                Mayoritas gempa yang terekam berada pada rentang M 4.0 hingga 4.9. Gempa dangkal dengan magnitudo M &gt;= 6.0 membawa risiko guncangan permukaan terbesar.
-              </p>
-              <div class="mag-bars" id="mag-bars" aria-label="Sebaran jumlah kejadian per kelas magnitudo">
-                <div class="mag-bar-item">
-                  <div class="mag-bar-head">
-                    <span>M 4.0 - 4.4 (Ringan)</span>
-                    <span class="num mag-bar-val" id="mag-count-40">0</span>
-                  </div>
-                  <div class="mag-track"><div class="mag-fill" data-mag="1" id="mag-fill-40"></div></div>
-                </div>
-                <div class="mag-bar-item">
-                  <div class="mag-bar-head">
-                    <span>M 4.5 - 4.9 (Sedang)</span>
-                    <span class="num mag-bar-val" id="mag-count-45">0</span>
-                  </div>
-                  <div class="mag-track"><div class="mag-fill" data-mag="2" id="mag-fill-45"></div></div>
-                </div>
-                <div class="mag-bar-item">
-                  <div class="mag-bar-head">
-                    <span>M 5.0 - 5.9 (Signifikan)</span>
-                    <span class="num mag-bar-val" id="mag-count-50">0</span>
-                  </div>
-                  <div class="mag-track"><div class="mag-fill" data-mag="3" id="mag-fill-50"></div></div>
-                </div>
-                <div class="mag-bar-item">
-                  <div class="mag-bar-head">
-                    <span>M &gt;= 6.0 (Kuat)</span>
-                    <span class="num mag-bar-val" id="mag-count-60">0</span>
-                  </div>
-                  <div class="mag-track"><div class="mag-fill" data-mag="4" id="mag-fill-60"></div></div>
-                </div>
+            <article class="viz-panel">
+              <header class="viz-header">
+                <h3>Seberapa dalam pusat gempa yang terjadi?</h3>
+              </header>
+              <div class="chart-stage chart-stage-doughnut">
+                <canvas id="chart-depth" role="img" aria-label="Grafik donat proporsi kedalaman gempa dangkal, menengah, dan dalam"></canvas>
               </div>
+              <dl class="depth-breakdown" id="depth-breakdown" aria-label="Rincian kategori kedalaman">
+                <div class="depth-row">
+                  <dt><span class="swatch" data-depth="1" aria-hidden="true"></span>Dangkal (&lt; 70 km)</dt>
+                  <dd class="num" id="depth-stat-dangkal">0 (0%)</dd>
+                </div>
+                <div class="depth-row">
+                  <dt><span class="swatch" data-depth="2" aria-hidden="true"></span>Menengah (70 - 300 km)</dt>
+                  <dd class="num" id="depth-stat-menengah">0 (0%)</dd>
+                </div>
+                <div class="depth-row">
+                  <dt><span class="swatch" data-depth="3" aria-hidden="true"></span>Dalam (&gt; 300 km)</dt>
+                  <dd class="num" id="depth-stat-dalam">0 (0%)</dd>
+                </div>
+              </dl>
+              <p class="viz-insight" id="insight-depth">Menghitung komposisi kedalaman...</p>
+            </article>
+          </div>
+        </section>
+
+        <section class="viz-section container" id="korelasi" aria-labelledby="heading-korelasi">
+          <div class="section-row">
+            <div class="section-head">
+              <p class="kicker">Visualisasi 04 · Scatter Plot</p>
+              <h2 class="display" id="heading-korelasi">Dangkal atau dalam, <em>mana yang lebih kuat?</em></h2>
             </div>
-            <p class="viz-insight" id="insight-scatter">Menghitung pola hubungan kedalaman dan magnitudo...</p>
-          </aside>
-
+            <p class="viz-hint">Arahkan kursor atau ketuk titik untuk rincian lokasi dan waktu.</p>
+          </div>
           <article class="viz-panel">
-            <header class="viz-header">
-              <div>
-                <p class="viz-tag">Visualisasi 04 · Scatter Plot</p>
-                <h2 id="heading-korelasi">Apakah gempa dangkal cenderung lebih kuat daripada gempa dalam?</h2>
-              </div>
-              <p class="viz-hint">Arahkan kursor atau ketuk titik untuk rincian lokasi dan waktu.</p>
-            </header>
             <div class="chart-stage chart-stage-medium">
               <canvas id="chart-scatter" role="img" aria-label="Grafik sebar hubungan antara kedalaman episenter dan magnitudo gempa"></canvas>
             </div>
+            <p class="viz-insight" id="insight-scatter">Menghitung pola hubungan kedalaman dan magnitudo...</p>
           </article>
+        </section>
+      </div>
+
+      <!-- ================= 5. Kronologi gempa terkuat (light band) ================= -->
+      <section class="band band-light timeline-section" id="kronologi" aria-labelledby="heading-kronologi">
+        <svg class="wave wave-top" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V50c200 40 380 70 600 30s460-90 640-50 200 30 200 30v110Z"/></svg>
+        <div class="container timeline-grid">
+          <div class="section-head">
+            <p class="kicker">Kronologi</p>
+            <h2 class="display" id="heading-kronologi">Gempa terkuat yang <em>menandai periode ini.</em></h2>
+          </div>
+          <ol class="strong-timeline" id="strong-timeline" aria-label="Empat gempa terkuat diurutkan berdasarkan waktu">
+            <li class="tl-placeholder">Memuat kronologi gempa terkuat...</li>
+          </ol>
         </div>
+        <svg class="wave wave-bottom" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0v70c240 40 460 40 700 0s460-60 620-30 120 20 120 20V0Z"/></svg>
       </section>
 
-      <section class="viz-section container" id="katalog" aria-labelledby="heading-katalog">
-        <div class="catalog-panel">
-          <div class="catalog-header">
-            <div>
-              <p class="viz-tag">Catatan Detail</p>
-              <h2 id="heading-katalog">Katalog Kejadian Gempa</h2>
-              <p class="catalog-meta" id="catalog-count">Menampilkan 0 kejadian</p>
+      <!-- ================= 6. Gempa signifikan + katalog (dark band) ================= -->
+      <section class="band band-dark catalog-band" id="katalog" aria-labelledby="heading-signifikan" data-flow="catalog">
+        <div class="container">
+          <div class="section-row">
+            <div class="section-head">
+              <p class="kicker">Catatan Detail</p>
+              <h2 class="display" id="heading-signifikan">Gempa signifikan <em>terbaru.</em></h2>
             </div>
-
-            <div class="catalog-controls">
-              <div class="search-field">
-                <label for="search-place">Cari lokasi atau kota</label>
-                <div class="search-input-wrap">
-                  <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <circle cx="9" cy="9" r="5.5"/>
-                    <path d="M13.5 13.5 17 17" stroke-linecap="round"/>
-                  </svg>
-                  <input
-                    type="search"
-                    id="search-place"
-                    placeholder="Cari kota, contoh: Ende, Tobelo, Tual"
-                    autocomplete="off"
-                  >
-                </div>
-              </div>
-
-              <div class="sort-field">
-                <span class="field-label" id="label-sort">Urutkan</span>
-                <div class="segmented-control" role="group" aria-labelledby="label-sort">
-                  <button type="button" class="seg-btn" id="sort-recent" aria-pressed="true">Terbaru</button>
-                  <button type="button" class="seg-btn" id="sort-strongest" aria-pressed="false">Terkuat</button>
-                </div>
-              </div>
+            <div class="carousel-nav">
+              <button type="button" class="round-btn" id="carousel-prev" aria-label="Gempa sebelumnya">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button type="button" class="round-btn" id="carousel-next" aria-label="Gempa berikutnya">
+                <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
             </div>
           </div>
 
-          <div class="table-wrap">
-            <table class="quake-table">
-              <thead>
-                <tr>
-                  <th scope="col">Waktu (WIB)</th>
-                  <th scope="col">Magnitudo</th>
-                  <th scope="col">Kedalaman</th>
-                  <th scope="col">Lokasi Episenter &amp; Zona</th>
-                  <th scope="col">Detail USGS</th>
-                </tr>
-              </thead>
-              <tbody id="catalog-tbody">
-                <tr>
-                  <td colspan="5" class="table-placeholder">Memuat catatan gempa dari USGS...</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="quake-carousel" id="quake-carousel" aria-roledescription="carousel" aria-label="Gempa M 5.0 ke atas terbaru">
+            <div class="carousel-track" id="carousel-track"></div>
+            <div class="carousel-dots" id="carousel-dots"></div>
           </div>
 
-          <div class="catalog-footer">
-            <button type="button" class="btn-secondary" id="btn-load-more" hidden>Tampilkan 15 Kejadian Berikutnya</button>
+          <div class="catalog-panel">
+            <div class="catalog-header">
+              <div>
+                <h3 id="heading-katalog">Katalog Kejadian Gempa</h3>
+                <p class="catalog-meta" id="catalog-count">Menampilkan 0 kejadian</p>
+              </div>
+
+              <div class="catalog-controls">
+                <div class="search-field">
+                  <label for="search-place">Cari lokasi atau kota</label>
+                  <div class="search-input-wrap">
+                    <svg class="search-icon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                      <circle cx="9" cy="9" r="5.5"/>
+                      <path d="M13.5 13.5 17 17" stroke-linecap="round"/>
+                    </svg>
+                    <input type="search" id="search-place" placeholder="Cari kota, contoh: Ende, Tobelo, Tual" autocomplete="off">
+                  </div>
+                </div>
+
+                <div class="sort-field">
+                  <span class="field-label" id="label-sort">Urutkan</span>
+                  <div class="segmented-control" role="group" aria-labelledby="label-sort">
+                    <button type="button" class="seg-btn" id="sort-recent" aria-pressed="true">Terbaru</button>
+                    <button type="button" class="seg-btn" id="sort-strongest" aria-pressed="false">Terkuat</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="quake-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Waktu (WIB)</th>
+                    <th scope="col">Magnitudo</th>
+                    <th scope="col">Kedalaman</th>
+                    <th scope="col">Lokasi Episenter &amp; Zona</th>
+                    <th scope="col">Detail USGS</th>
+                  </tr>
+                </thead>
+                <tbody id="catalog-tbody">
+                  <tr><td colspan="5" class="table-placeholder">Memuat catatan gempa dari USGS...</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="catalog-footer">
+              <button type="button" class="btn-secondary" id="btn-load-more" hidden>Tampilkan 15 Kejadian Berikutnya</button>
+            </div>
           </div>
         </div>
       </section>
     </div>
 
-    <section class="source-section container" id="sumber" aria-labelledby="heading-sumber">
-      <div class="source-grid">
-        <div class="source-card">
-          <p class="viz-tag">Atribusi Data</p>
-          <h2 id="heading-sumber">Sumber Data Resmi</h2>
-          <p>
-            Seluruh data kejadian gempa pada dashboard ini diambil langsung dari layanan terbuka <strong>USGS Earthquake Hazards Program (FDSN Event Web Service API)</strong> dalam format GeoJSON tanpa modifikasi nilai magnitudo maupun kedalaman.
+    <!-- ================= 7. Sumber data (light band) ================= -->
+    <section class="band band-light source-section" id="sumber" aria-labelledby="heading-sumber">
+      <svg class="wave wave-top" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V60c260-60 520-60 760-10s440 50 680-20v90Z"/></svg>
+      <div class="container source-grid">
+        <div class="source-cta">
+          <p class="kicker">Atribusi Data</p>
+          <h2 class="display" id="heading-sumber">Ingin menelusuri <em>data mentahnya?</em></h2>
+          <p class="lead">
+            Seluruh data kejadian gempa diambil langsung dari layanan terbuka <strong>USGS Earthquake Hazards Program (FDSN Event Web Service API)</strong> dalam format GeoJSON tanpa modifikasi nilai magnitudo maupun kedalaman.
           </p>
+          <a class="btn-pill btn-pill-solid" href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener noreferrer">
+            Buka Peta USGS
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h7v7M13 3 6.5 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+        </div>
+
+        <div class="source-card">
+          <h3>Sumber Data Resmi</h3>
           <ul class="source-list">
             <li>
               API Endpoint:
-              <a href="https://earthquake.usgs.gov/fdsnws/event/1/" target="_blank" rel="noopener noreferrer">
-                earthquake.usgs.gov/fdsnws/event/1/
-              </a>
+              <a href="https://earthquake.usgs.gov/fdsnws/event/1/" target="_blank" rel="noopener noreferrer">earthquake.usgs.gov/fdsnws/event/1/</a>
             </li>
             <li>
               Peta Interaktif USGS:
-              <a href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener noreferrer">
-                earthquake.usgs.gov/earthquakes/map/
-              </a>
+              <a href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener noreferrer">earthquake.usgs.gov/earthquakes/map/</a>
             </li>
             <li>
               Query Aktif:
               <code id="active-query-url" class="code-url">Memuat parameter query...</code>
             </li>
           </ul>
-        </div>
-
-        <div class="source-card">
-          <p class="viz-tag">Metodologi</p>
           <h3>Penyaringan Wilayah &amp; Kedalaman</h3>
           <p>
-            Data diambil pada kotak koordinat Indonesia (<code>minlatitude=-11</code>, <code>maxlatitude=6</code>, <code>minlongitude=95</code>, <code>maxlongitude=141</code>), lalu disaring berdasarkan wilayah Indonesia dan perairan Nusantara agar gempa negara tetangga tidak ikut terhitung.
-          </p>
-          <p>
-            Klasifikasi kedalaman mengikuti standar USGS: Dangkal (&lt; 70 km), Menengah (70 sampai 300 km), dan Dalam (&gt; 300 km).
+            Data diambil pada kotak koordinat Indonesia (<code>minlatitude=-11</code>, <code>maxlatitude=6</code>, <code>minlongitude=95</code>, <code>maxlongitude=141</code>), lalu disaring berdasarkan wilayah Indonesia dan perairan Nusantara agar gempa negara tetangga tidak ikut terhitung. Klasifikasi kedalaman mengikuti standar USGS: Dangkal (&lt; 70 km), Menengah (70 sampai 300 km), dan Dalam (&gt; 300 km).
           </p>
         </div>
+
+        <div class="source-emblem" aria-hidden="true">
+          <div class="emblem-rings"><span></span><span></span><span></span></div>
+          <svg class="emblem-icon" viewBox="0 0 32 32">
+            <path d="M2 17h6l3-9 5 17 4-12 2 4h8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
       </div>
+      <svg class="wave wave-bottom" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0v50c260 60 500 70 760 30s460-60 680-10V0Z"/></svg>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <p>Proyek Akhir CAK4XBB3 Visualisasi Data, Fakultas Informatika, Telkom University.</p>
-      <p>Dibangun dengan HTML, CSS, JavaScript, Chart.js, dan Leaflet (peta dasar &copy; Esri, OpenStreetMap).</p>
+  <!-- ================= Footer ================= -->
+  <footer class="site-footer band band-dark">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <span class="brand-name">
+          <svg class="brand-logo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+            <path d="M2 17h6l3-9 5 17 4-12 2 4h8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Pantau Gempa <span class="brand-region">Indonesia</span></span>
+        </span>
+        <p>Proyek Akhir CAK4XBB3 Visualisasi Data, Fakultas Informatika, Telkom University.</p>
+      </div>
+      <nav class="footer-col" aria-label="Navigasi footer">
+        <h4>Navigasi</h4>
+        <a href="#ringkasan">Ringkasan</a>
+        <a href="#peta">Peta Episenter</a>
+        <a href="#tren">Tren Waktu</a>
+        <a href="#katalog">Katalog</a>
+      </nav>
+      <div class="footer-col">
+        <h4>Sumber Data</h4>
+        <a href="https://earthquake.usgs.gov/fdsnws/event/1/" target="_blank" rel="noopener noreferrer">USGS FDSN API</a>
+        <a href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener noreferrer">Peta USGS</a>
+        <a href="#sumber">Metodologi</a>
+      </div>
+      <div class="footer-col">
+        <h4>Teknologi</h4>
+        <span>HTML, CSS, JavaScript</span>
+        <span>Chart.js &amp; Leaflet</span>
+        <span>Peta dasar &copy; Esri, OpenStreetMap</span>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>Data gempa &copy; USGS Earthquake Hazards Program. Dibangun untuk tujuan edukasi.</p>
     </div>
   </footer>
 </body>
