@@ -1063,12 +1063,12 @@ html[data-theme="dark"] .icon-moon {
   --mag-3: #F4566B;
   --mag-4: #B08CFF;
   position: relative;
-  width: min(100%, 430px);
-  aspect-ratio: 1;
+  width: min(100%, 540px);
+  aspect-ratio: 4 / 3;
   margin-inline: auto;
-  border-radius: 50%;
+  border-radius: var(--radius-panel);
   background:
-    radial-gradient(circle at 50% 50%, #375534 0%, #163522 58%, #0F2A1D 100%);
+    radial-gradient(ellipse at 50% 50%, #375534 0%, #163522 58%, #0F2A1D 100%);
   box-shadow:
     0 30px 70px rgba(15, 42, 29, 0.35),
     0 0 0 10px rgba(107, 144, 113, 0.12),
@@ -1088,20 +1088,30 @@ html[data-theme="dark"] .icon-moon {
   filter: blur(30px);
 }
 
+/* Rings stay perfect circles centred in the rectangular screen */
 .radar-rings span {
   position: absolute;
-  inset: var(--inset);
+  left: 50%;
+  top: 50%;
+  height: var(--size);
+  aspect-ratio: 1;
+  translate: -50% -50%;
   border-radius: 50%;
   border: 1px solid rgba(174, 195, 176, 0.22);
 }
 
-.radar-rings span:nth-child(1) { --inset: 12%; }
-.radar-rings span:nth-child(2) { --inset: 27%; }
-.radar-rings span:nth-child(3) { --inset: 42%; }
+.radar-rings span:nth-child(1) { --size: 82%; }
+.radar-rings span:nth-child(2) { --size: 52%; }
+.radar-rings span:nth-child(3) { --size: 22%; }
 
+/* Square sweep larger than the screen, so its rotation always covers every corner */
 .radar-sweep {
   position: absolute;
-  inset: 0;
+  left: 50%;
+  top: 50%;
+  width: 170%;
+  aspect-ratio: 1;
+  margin: -85% 0 0 -85%;
   border-radius: 50%;
   background: conic-gradient(from 0deg, rgba(174, 195, 176, 0.38), rgba(174, 195, 176, 0) 70deg, transparent 360deg);
 }
@@ -2113,7 +2123,7 @@ html[data-theme="dark"] .band-dark .seg-btn[aria-pressed="true"] {
 
 .source-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 0.6fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
   gap: clamp(1.5rem, 4vw, 3rem);
   align-items: center;
 }
@@ -2171,42 +2181,6 @@ html[data-theme="dark"] .band-dark .seg-btn[aria-pressed="true"] {
 .code-url {
   display: inline-block;
   margin-top: 0.2rem;
-}
-
-.source-emblem {
-  position: relative;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  max-width: 240px;
-  width: 100%;
-  margin-inline: auto;
-}
-
-.emblem-rings {
-  position: absolute;
-  inset: 30% 0 0;
-  perspective: 400px;
-}
-
-.emblem-rings span {
-  position: absolute;
-  inset: var(--i);
-  border-radius: 50%;
-  border: 2px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
-  transform: rotateX(70deg);
-  box-shadow: 0 0 24px color-mix(in srgb, var(--color-accent) 30%, transparent);
-}
-
-.emblem-rings span:nth-child(1) { --i: 0%; }
-.emblem-rings span:nth-child(2) { --i: 15%; }
-.emblem-rings span:nth-child(3) { --i: 30%; }
-
-.emblem-icon {
-  position: relative;
-  width: 58%;
-  color: var(--color-accent);
-  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--color-accent) 60%, transparent));
 }
 
 /* ==========================================================================
@@ -2357,10 +2331,6 @@ html[data-theme="dark"] .band-dark .seg-btn[aria-pressed="true"] {
   .mag-tile:nth-child(3) { animation: floatY 6.5s 1.2s ease-in-out infinite; }
   .mag-tile:nth-child(4) { animation: floatY 7.5s 0.3s ease-in-out infinite; }
 
-  .emblem-icon {
-    animation: floatY 4.5s ease-in-out infinite;
-  }
-
   .seismo-svg {
     animation: seismoScroll 36s linear infinite;
   }
@@ -2496,10 +2466,6 @@ html[data-theme="dark"] .band-dark .seg-btn[aria-pressed="true"] {
 
   .strong-timeline::before {
     display: none;
-  }
-
-  .source-emblem {
-    max-width: 180px;
   }
 
   .footer-grid {

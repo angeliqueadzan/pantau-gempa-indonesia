@@ -668,7 +668,7 @@ function applyFiltersAndRender() {
    Layout Widgets: Radar, Strongest-Quake Timeline, Significant Carousel
    ========================================================================== */
 
-// Radar: the 40 most recent quakes placed by longitude/latitude inside the circle
+// Radar: the 40 most recent quakes placed by longitude/latitude inside the 4:3 screen
 function renderRadar(events) {
   dom.radarDots.textContent = '';
   const recent = events.slice(0, 40);
@@ -678,8 +678,8 @@ function renderRadar(events) {
     const dot = document.createElement('span');
     dot.className = 'radar-dot';
     dot.setAttribute('data-mag', String(magLevel(ev.mag)));
-    dot.style.left = `${(14 + x * 72).toFixed(1)}%`;
-    dot.style.top = `${(28 + y * 44).toFixed(1)}%`;
+    dot.style.left = `${(8 + x * 84).toFixed(1)}%`;
+    dot.style.top = `${(22 + y * 41).toFixed(1)}%`;
     dot.style.setProperty('--size', `${(5 + (ev.mag - 4) * 4).toFixed(1)}px`);
     dot.style.setProperty('--delay', `${(i * 0.09).toFixed(2)}s`);
     dom.radarDots.appendChild(dot);
@@ -1878,7 +1878,7 @@ function initScrollEffects() {
   // 1) Panels fade and slide in as they enter the viewport
   if (!prefersReducedMotion()) {
     dom.html.classList.add('reveal-on');
-    const targets = document.querySelectorAll('.kpi-card, .filter-bar, .viz-panel, .catalog-panel, .source-card, .mag-tiles, .section-head, .radar, .quake-carousel, .source-emblem');
+    const targets = document.querySelectorAll('.kpi-card, .filter-bar, .viz-panel, .catalog-panel, .source-card, .mag-tiles, .section-head, .radar, .quake-carousel');
     const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
