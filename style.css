@@ -1,115 +1,136 @@
 /* ==========================================================================
-   Pantau Gempa Indonesia - Apple / iOS Minimalist Design System
-   Palette: 1 Primary Accent (Apple Blue #0071E3) + 3 Semantic Cores (Seismic Red,
-   Seismic Amber, Live Green) on Neutral iOS Grouped Surfaces (#F5F5F7 / #FFFFFF).
-   All text and control contrast pairs verified against WCAG AA (Light & Dark).
+   Pantau Gempa Indonesia - "Seismic Control Room" Design System
+   Dark-first monitoring palette: deep navy surfaces, cyan seismograph accent,
+   one shared magnitude scale (yellow -> orange -> red -> magenta) and a depth
+   scale (cyan -> blue -> violet) reused across map, charts, KPIs and catalog.
    ========================================================================== */
 
 :root {
   color-scheme: light;
-  /* Light theme (iOS Grouped Minimalist) */
-  --bg-page: #F5F5F7;
+  /* Light theme (daylight monitoring) */
+  --bg-page: #F3F6FA;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #EFEFF4;
-  --bg-track: #E8E8ED;
-  --bg-hover: #E5E5EA;
-  --bg-header-glass: rgba(245, 245, 247, 0.8);
+  --bg-subtle: #EDF2F7;
+  --bg-track: #E2E8F0;
+  --bg-hover: #DDE5EE;
+  --bg-header-glass: rgba(243, 246, 250, 0.82);
+  --bg-glow-1: rgba(8, 145, 178, 0.10);
+  --bg-glow-2: rgba(124, 58, 237, 0.06);
+  --grid-line: rgba(15, 23, 42, 0.035);
 
-  --text-primary: #1D1D1F;
-  --text-secondary: #5E5E63;
-  --text-muted-on-subtle: #525257;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted-on-subtle: #475569;
 
-  --border-hairline: rgba(29, 29, 31, 0.08);
-  --border-control: #8E8E93;
-  --border-control-subtle: #7C7C82;
+  --border-hairline: rgba(15, 23, 42, 0.09);
+  --border-glow: rgba(8, 145, 178, 0.35);
+  --border-control: #8492A6;
+  --border-control-subtle: #7C8BA1;
 
-  /* Primary Accent (Apple Blue) */
-  --color-accent: #0071E3;
-  --color-accent-hover: #005EC4;
-  --color-accent-link: #0066CC;
-  --color-accent-tint: #E8F2FF;
-  --color-accent-text: #0055B3;
+  /* Primary accent (seismograph cyan) */
+  --color-accent: #0E7490;
+  --color-accent-hover: #155E75;
+  --color-accent-link: #0E7490;
+  --color-accent-tint: #E0F5F9;
+  --color-accent-text: #0E6178;
   --color-on-accent: #FFFFFF;
 
-  /* Semantic Seismic Hues */
-  --color-red: #C90014;
-  --color-red-tint: #FDECEE;
-  --color-red-text: #B50012;
+  /* Status hues (banners, live pill) */
+  --color-red: #DC2626;
+  --color-red-tint: #FDECEC;
+  --color-red-text: #B91C1C;
+  --color-amber: #C2410C;
+  --color-amber-tint: #FFF1E6;
+  --color-amber-text: #9A3412;
+  --color-green: #16A34A;
+  --color-green-tint: #E8F7EE;
+  --color-green-text: #166534;
 
-  --color-amber: #C45D00;
-  --color-amber-tint: #FFF3E2;
-  --color-amber-text: #8C3B00;
+  /* Magnitude scale: 1 = M4.0-4.4, 2 = M4.5-4.9, 3 = M5.0-5.9, 4 = M>=6.0 */
+  --mag-1: #CA8A04;
+  --mag-2: #EA580C;
+  --mag-3: #DC2626;
+  --mag-4: #C026D3;
 
-  --color-green-tint: #EAF8EE;
-  --color-green-text: #146C2E;
+  /* Depth scale: 1 = Dangkal, 2 = Menengah, 3 = Dalam */
+  --depth-1: #0891B2;
+  --depth-2: #2563EB;
+  --depth-3: #7C3AED;
 
-  /* Secondary neutral-blue for comparative chart bars */
-  --color-bar-secondary: #6B85A3;
+  --color-bar-secondary: #94A3B8;
 
-  /* Selective Elevation (R-12: card baseline flat/hairline, focal lifted) */
-  --shadow-card: 0 1px 2px rgba(29, 29, 31, 0.04);
-  --shadow-focal: 0 14px 36px rgba(29, 29, 31, 0.08), 0 2px 6px rgba(29, 29, 31, 0.04);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-focal: 0 18px 40px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);
   --shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05);
 
-  --focus-ring: #0071E3;
+  --focus-ring: #0E7490;
 
-  /* Typography: Native Apple SF Pro first, Inter cross-platform fallback */
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Deliberate 3-tier Apple radius hierarchy (R-11) */
-  --radius-panel: 20px;
+  --radius-panel: 18px;
   --radius-control: 11px;
   --radius-pill: 999px;
 
-  /* Layout */
-  --container-max: 1180px;
+  --container-max: 1200px;
   --gutter: clamp(1rem, 3vw, 2rem);
 }
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  /* Dark theme (iOS System Dark) */
-  --bg-page: #000000;
-  --bg-surface: #1C1C1E;
-  --bg-subtle: #2C2C2E;
-  --bg-track: #2C2C2E;
-  --bg-hover: #3A3A3C;
-  --bg-header-glass: rgba(12, 12, 14, 0.8);
+  /* Dark theme (control room, default) */
+  --bg-page: #05080F;
+  --bg-surface: #0B1220;
+  --bg-subtle: #121C2E;
+  --bg-track: #18243A;
+  --bg-hover: #1E2C45;
+  --bg-header-glass: rgba(5, 8, 15, 0.74);
+  --bg-glow-1: rgba(34, 211, 238, 0.10);
+  --bg-glow-2: rgba(139, 92, 246, 0.08);
+  --grid-line: rgba(148, 186, 255, 0.035);
 
-  --text-primary: #F5F5F7;
-  --text-secondary: #A8A8AE;
-  --text-muted-on-subtle: #B0B0B6;
+  --text-primary: #E6EDF7;
+  --text-secondary: #8B9BB4;
+  --text-muted-on-subtle: #A3B1C6;
 
-  --border-hairline: rgba(255, 255, 255, 0.1);
-  --border-control: #85858C;
-  --border-control-subtle: #909098;
+  --border-hairline: rgba(148, 186, 255, 0.11);
+  --border-glow: rgba(34, 211, 238, 0.45);
+  --border-control: #5B6E8F;
+  --border-control-subtle: #6A7D9E;
 
-  --color-accent: #0071E3;
-  --color-accent-hover: #005EC4;
-  --color-accent-link: #4DA3FF;
-  --color-accent-tint: #12263D;
-  --color-accent-text: #78B9FF;
-  --color-on-accent: #FFFFFF;
+  --color-accent: #22D3EE;
+  --color-accent-hover: #67E8F9;
+  --color-accent-link: #67E8F9;
+  --color-accent-tint: rgba(34, 211, 238, 0.12);
+  --color-accent-text: #A5F3FC;
+  --color-on-accent: #04121A;
 
-  --color-red: #FF6961;
-  --color-red-tint: #381619;
-  --color-red-text: #FF8A80;
+  --color-red: #F87171;
+  --color-red-tint: rgba(248, 113, 113, 0.14);
+  --color-red-text: #FCA5A5;
+  --color-amber: #FB923C;
+  --color-amber-tint: rgba(251, 146, 60, 0.14);
+  --color-amber-text: #FDBA74;
+  --color-green: #4ADE80;
+  --color-green-tint: rgba(74, 222, 128, 0.12);
+  --color-green-text: #86EFAC;
 
-  --color-amber: #FF9F0A;
-  --color-amber-tint: #33240F;
-  --color-amber-text: #FFC266;
+  --mag-1: #FACC15;
+  --mag-2: #FB923C;
+  --mag-3: #F43F5E;
+  --mag-4: #E879F9;
 
-  --color-green-tint: #112B19;
-  --color-green-text: #5CE07B;
+  --depth-1: #22D3EE;
+  --depth-2: #3B82F6;
+  --depth-3: #A78BFA;
 
-  --color-bar-secondary: #7B99BA;
+  --color-bar-secondary: #3B4D6B;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-focal: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.16);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-focal: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(34, 211, 238, 0.12);
+  --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.12);
 
-  --focus-ring: #4DA3FF;
+  --focus-ring: #67E8F9;
 }
 
 /* Base reset */
@@ -130,6 +151,13 @@ body {
   line-height: 1.55;
   color: var(--text-primary);
   background-color: var(--bg-page);
+  background-image:
+    radial-gradient(900px 520px at 12% -8%, var(--bg-glow-1), transparent 70%),
+    radial-gradient(800px 500px at 100% 0%, var(--bg-glow-2), transparent 70%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: auto, auto, 44px 44px, 44px 44px;
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
@@ -274,11 +302,22 @@ input[type="reset"] {
 }
 
 .status-dot {
+  position: relative;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background-color: currentColor;
   flex-shrink: 0;
+}
+
+.status-pill[data-state="live"] .status-dot::after,
+.status-pill[data-state="loading"] .status-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid currentColor;
+  animation: pingRing 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 .header-actions {
@@ -403,20 +442,27 @@ html[data-theme="dark"] .icon-moon {
 }
 
 .hero-kicker {
-  margin: 0 0 0.5rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: -0.005em;
+  margin: 0 0 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--color-accent-link);
 }
 
 .hero-copy h1 {
   margin: 0 0 0.8rem;
-  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  font-size: clamp(2.1rem, 4.6vw, 3.4rem);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.032em;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
   color: var(--text-primary);
+  background: linear-gradient(100deg, var(--text-primary) 35%, var(--color-accent) 75%, var(--depth-3));
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .hero-summary {
@@ -447,11 +493,17 @@ html[data-theme="dark"] .icon-moon {
 
 /* Sole elevated hero focal panel (R-12) */
 .focal-event {
+  position: relative;
+  --focal-color: var(--mag-3);
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-panel);
   padding: clamp(1.25rem, 2.5vw, 1.65rem);
   box-shadow: var(--shadow-focal);
+}
+
+.focal-event[data-mag] {
+  --focal-color: var(--mag-color);
 }
 
 .focal-header {
@@ -481,15 +533,20 @@ html[data-theme="dark"] .icon-moon {
   color: var(--color-accent-text);
 }
 
-.mag-tag[data-level="strong"] {
-  background-color: var(--color-red-tint);
-  color: var(--color-red-text);
+.mag-tag[data-mag] {
+  font-family: var(--font-mono);
+  background-color: color-mix(in srgb, var(--mag-color) 16%, transparent);
+  color: var(--mag-color);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mag-color) 35%, transparent);
 }
 
-.mag-tag[data-level="significant"] {
-  background-color: var(--color-amber-tint);
-  color: var(--color-amber-text);
-}
+[data-mag="1"] { --mag-color: var(--mag-1); }
+[data-mag="2"] { --mag-color: var(--mag-2); }
+[data-mag="3"] { --mag-color: var(--mag-3); }
+[data-mag="4"] { --mag-color: var(--mag-4); }
+[data-depth="1"] { --depth-color: var(--depth-1); }
+[data-depth="2"] { --depth-color: var(--depth-2); }
+[data-depth="3"] { --depth-color: var(--depth-3); }
 
 .focal-magnitude-row {
   display: flex;
@@ -500,11 +557,13 @@ html[data-theme="dark"] .icon-moon {
 }
 
 .focal-mag-value {
-  font-size: clamp(2.2rem, 4.2vw, 2.9rem);
+  font-family: var(--font-mono);
+  font-size: clamp(2.3rem, 4.4vw, 3.1rem);
   font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.035em;
-  color: var(--color-red);
+  letter-spacing: -0.04em;
+  color: var(--focal-color);
+  text-shadow: 0 0 28px color-mix(in srgb, var(--focal-color) 45%, transparent);
 }
 
 .focal-depth {
@@ -564,6 +623,8 @@ html[data-theme="dark"] .icon-moon {
 }
 
 .kpi-card {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -613,6 +674,7 @@ html[data-theme="dark"] .icon-moon {
 }
 
 .kpi-value {
+  font-family: var(--font-mono);
   font-size: clamp(1.7rem, 2.8vw, 2.25rem);
   font-weight: 700;
   line-height: 1.12;
@@ -701,8 +763,9 @@ html[data-theme="dark"] .icon-moon {
 }
 
 html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
-  background-color: #48484A;
+  background-color: #22324D;
   color: #FFFFFF;
+  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
 }
 
 /* iOS Filled Select & Search Input */
@@ -768,6 +831,7 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
 .btn-primary:hover {
   background-color: var(--color-accent-hover);
   border-color: var(--color-accent-hover);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--color-accent) 40%, transparent);
 }
 
 .btn-secondary {
@@ -870,6 +934,15 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
   padding: clamp(1.2rem, 2.4vw, 1.7rem);
   box-shadow: var(--shadow-card);
   min-width: 0;
+  transition: border-color 250ms ease, box-shadow 250ms ease;
+}
+
+.viz-panel:hover,
+.side-panel:hover,
+.catalog-panel:hover,
+.kpi-card:hover {
+  border-color: var(--border-glow);
+  box-shadow: var(--shadow-card), 0 0 0 1px var(--border-glow), 0 0 32px color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
 
 .viz-header {
@@ -882,9 +955,12 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
 }
 
 .viz-tag {
-  margin: 0 0 0.25rem;
-  font-size: 0.78rem;
-  font-weight: 600;
+  margin: 0 0 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--color-accent-link);
 }
 
@@ -992,16 +1068,9 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
   flex-shrink: 0;
 }
 
-.swatch-red {
-  background-color: var(--color-red);
-}
-
-.swatch-amber {
-  background-color: var(--color-amber);
-}
-
-.swatch-accent {
-  background-color: var(--color-accent);
+.swatch[data-depth] {
+  background-color: var(--depth-color);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--depth-color) 60%, transparent);
 }
 
 /* Magnitude Distribution Bars (iOS Progress Style) */
@@ -1050,20 +1119,14 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
   height: 100%;
   width: 0;
   border-radius: var(--radius-pill);
-  transition: width 500ms ease-out;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mag-color) 55%, transparent), var(--mag-color));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--mag-color) 50%, transparent);
+  transition: width 1100ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.mag-fill-accent {
-  background-color: var(--color-accent);
-}
-
-.mag-fill-amber {
-  background-color: var(--color-amber);
-}
-
-.mag-fill-red {
-  background-color: var(--color-red);
-}
+.mag-bar-item:nth-child(2) .mag-fill { transition-delay: 90ms; }
+.mag-bar-item:nth-child(3) .mag-fill { transition-delay: 180ms; }
+.mag-bar-item:nth-child(4) .mag-fill { transition-delay: 270ms; }
 
 /* ==========================================================================
    Catalog Table (Minimalist Apple List)
@@ -1279,33 +1342,436 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
 }
 
 /* ==========================================================================
-   Motion (MOTION 2: purposeful one-time entrance + prefers-reduced-motion)
+   Live Components: Latest Quake Ticker, Seismograph, KPI Sparklines
    ========================================================================== */
 
+.latest-quake {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0.45rem 0.85rem 0.45rem 0.7rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.latest-quake[hidden] {
+  display: none;
+}
+
+.latest-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.latest-quake .mag-tag {
+  padding: 0.12rem 0.5rem;
+}
+
+.latest-place {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.pulse-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--color-green);
+  box-shadow: 0 0 10px var(--color-green);
+  flex-shrink: 0;
+}
+
+.pulse-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--color-green);
+  animation: pingRing 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.seismo-monitor {
+  position: relative;
+  margin: clamp(1.5rem, 3vw, 2.1rem) 0 0;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-panel);
+  background:
+    linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0 / 100% 20px,
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0 / 40px 100%,
+    var(--bg-surface);
+  overflow: hidden;
+}
+
+.seismo-screen {
+  position: relative;
+  height: 96px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.seismo-svg {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 200%;
+  height: 100%;
+}
+
+.seismo-path {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--color-accent) 70%, transparent));
+}
+
+.seismo-scan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  background: var(--color-accent);
+  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--color-accent) 60%, transparent);
+  opacity: 0.8;
+}
+
+.seismo-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--border-hairline);
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.seismo-rec {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: var(--text-primary);
+}
+
+.rec-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--mag-3);
+  box-shadow: 0 0 8px var(--mag-3);
+}
+
+.kpi-spark {
+  width: 100%;
+  height: 34px;
+  margin-top: 0.4rem;
+  overflow: visible;
+}
+
+.kpi-spark .spark-line {
+  fill: none;
+  stroke: var(--spark-color, var(--color-accent));
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.kpi-spark .spark-area {
+  fill: var(--spark-color, var(--color-accent));
+  opacity: 0.14;
+}
+
+#spark-significant { --spark-color: var(--mag-3); }
+#spark-depth { --spark-color: var(--depth-3); }
+
+/* ==========================================================================
+   Epicenter Map (Leaflet)
+   ========================================================================== */
+
+.map-panel .viz-header {
+  align-items: center;
+}
+
+.btn-replay {
+  gap: 0.45rem;
+}
+
+.btn-replay[data-playing="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent-link);
+}
+
+.map-stage {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border-hairline);
+}
+
+.quake-map {
+  height: clamp(340px, 46vw, 520px);
+  width: 100%;
+  background-color: var(--bg-subtle);
+  z-index: 0;
+}
+
+.map-overlay {
+  position: absolute;
+  z-index: 500;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--bg-surface) 86%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.map-overlay[hidden] {
+  display: none;
+}
+
+.map-clock {
+  top: 0.75rem;
+  right: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--color-accent-link);
+}
+
+.map-legend {
+  left: 0.75rem;
+  bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.75rem;
+}
+
+.legend-title {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono);
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--mag-color);
+  box-shadow: 0 0 8px var(--mag-color);
+}
+
+.legend-dot[data-mag="3"] { width: 11px; height: 11px; }
+.legend-dot[data-mag="4"] { width: 13px; height: 13px; }
+
+/* Leaflet theme integration */
+.quake-map .leaflet-control-zoom a {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--border-hairline);
+}
+
+.quake-map .leaflet-control-zoom a:hover {
+  background-color: var(--bg-subtle);
+}
+
+.quake-map .leaflet-control-attribution {
+  background-color: color-mix(in srgb, var(--bg-surface) 80%, transparent);
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+}
+
+.quake-map .leaflet-control-attribution a {
+  color: var(--color-accent-link);
+}
+
+.leaflet-tooltip.quake-tooltip {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.leaflet-tooltip.quake-tooltip::before {
+  display: none;
+}
+
+.quake-tooltip strong {
+  font-family: var(--font-mono);
+}
+
+.quake-tooltip .tt-sub {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+/* Pulsing ripple marker for latest & strongest quakes */
+.quake-ripple {
+  position: relative;
+  pointer-events: none;
+}
+
+.quake-ripple span {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--mag-color);
+  opacity: 0;
+  animation: rippleOut 2.4s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+
+.quake-ripple span:nth-child(2) { animation-delay: 0.8s; }
+.quake-ripple span:nth-child(3) { animation-delay: 1.6s; }
+
+/* ==========================================================================
+   Motion (entrance, scroll reveal, live loops) + prefers-reduced-motion
+   ========================================================================== */
+
+@keyframes pingRing {
+  0% { transform: scale(1); opacity: 0.9; }
+  80%, 100% { transform: scale(2.8); opacity: 0; }
+}
+
+@keyframes rippleOut {
+  0% { transform: scale(0.3); opacity: 0.95; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+
+@keyframes seismoScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes titleShimmer {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+
+@keyframes heroReveal {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes rowIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes sparkDraw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes sparkFade {
+  from { opacity: 0; }
+  to { opacity: 0.14; }
+}
+
+@keyframes focalBreath {
+  0%, 100% { box-shadow: var(--shadow-focal), 0 0 0 1px color-mix(in srgb, var(--focal-color) 25%, transparent); }
+  50% { box-shadow: var(--shadow-focal), 0 0 0 1px color-mix(in srgb, var(--focal-color) 55%, transparent), 0 0 40px color-mix(in srgb, var(--focal-color) 18%, transparent); }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes appleReveal {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  .hero-copy > *,
+  .focal-event {
+    animation: heroReveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .hero-section,
-  .filter-section,
-  .viz-section {
-    animation: appleReveal 400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  .hero-copy > :nth-child(2) { animation-delay: 80ms; }
+  .hero-copy > :nth-child(3) { animation-delay: 160ms; }
+  .hero-copy > :nth-child(4) { animation-delay: 240ms; }
+  .hero-copy > :nth-child(5) { animation-delay: 320ms; }
+
+  .focal-event {
+    animation:
+      heroReveal 700ms 200ms cubic-bezier(0.22, 1, 0.36, 1) both,
+      focalBreath 3.2s 1s ease-in-out infinite;
   }
 
-  .viz-section:nth-of-type(2) {
-    animation-delay: 55ms;
+  .hero-copy h1 {
+    animation:
+      heroReveal 700ms 80ms cubic-bezier(0.22, 1, 0.36, 1) both,
+      titleShimmer 9s ease-in-out infinite;
   }
 
-  .viz-section:nth-of-type(3) {
-    animation-delay: 100ms;
+  .seismo-svg {
+    animation: seismoScroll 36s linear infinite;
+  }
+
+  .kpi-spark .spark-line {
+    stroke-dasharray: 1;
+    animation: sparkDraw 1400ms 250ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .kpi-spark .spark-area {
+    animation: sparkFade 900ms 900ms ease both;
+  }
+
+  .quake-table tbody tr.row-enter {
+    animation: rowIn 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 28ms);
+  }
+
+  /* Scroll reveal: JS adds .reveal-on to <html> only when motion is allowed */
+  .reveal-on .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 250ms ease,
+      box-shadow 250ms ease;
+  }
+
+  .reveal-on .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .reveal-on .kpi-card.reveal:nth-child(2) { transition-delay: 90ms; }
+  .reveal-on .kpi-card.reveal:nth-child(3) { transition-delay: 180ms; }
+  .reveal-on .asymmetric-grid-7-5 > .reveal:nth-child(2),
+  .reveal-on .asymmetric-grid-5-7 > .reveal:nth-child(2),
+  .reveal-on .source-grid > .reveal:nth-child(2) { transition-delay: 120ms; }
+
+  /* Magnitude bars grow from zero when their panel scrolls into view */
+  .reveal-on .reveal:not(.is-visible) .mag-fill {
+    width: 0 !important;
   }
 }
 
@@ -1317,6 +1783,7 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
@@ -1392,6 +1859,22 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
 
   .kpi-grid {
     grid-template-columns: 1fr;
+  }
+
+  .latest-quake {
+    border-radius: 14px;
+  }
+
+  .seismo-screen {
+    height: 72px;
+  }
+
+  .map-panel .viz-header {
+    align-items: flex-start;
+  }
+
+  .map-legend {
+    right: 0.75rem;
   }
 
   .filter-bar {

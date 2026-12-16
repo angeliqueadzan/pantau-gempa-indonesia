@@ -1,8 +1,8 @@
 'use strict';
 
 /* ==========================================================================
-   Pantau Gempa Indonesia - Interactive Seismic Dashboard (USGS API + Chart.js)
-   Apple / iOS Minimalist Edition
+   Pantau Gempa Indonesia - Interactive Seismic Dashboard (USGS API + Chart.js + Leaflet)
+   Seismic Control Room Edition
    ========================================================================== */
 
 const USGS_BASE_URL = 'https://earthquake.usgs.gov/fdsnws/event/1/query';
@@ -126,6 +126,20 @@ const kpiCurrentValues = {
 
 const dom = {};
 
+// Leaflet map state (map is created lazily the first time its panel scrolls into view)
+const mapState = {
+  map: null,
+  tiles: null,
+  dotLayer: null,
+  rippleLayer: null,
+  seen: false,
+  replayFrame: null
+};
+
+// Charts are drawn the first time their panel becomes visible so the entrance animation is seen
+const chartSeen = new Set();
+let lazyObserverActive = false;
+
 function cacheDom() {
   dom.html = document.documentElement;
   dom.connectionStatus = document.getElementById('connection-status');
@@ -193,6 +207,23 @@ function cacheDom() {
   dom.catalogTbody = document.getElementById('catalog-tbody');
   dom.btnLoadMore = document.getElementById('btn-load-more');
   dom.activeQueryUrl = document.getElementById('active-query-url');
+
+  dom.focalEvent = document.getElementById('focal-event');
+  dom.latestQuake = document.getElementById('latest-quake');
+  dom.latestMag = document.getElementById('latest-mag');
+  dom.latestAgo = document.getElementById('latest-ago');
+  dom.latestPlace = document.getElementById('latest-place');
+  dom.seismoPath = document.getElementById('seismo-path');
+  dom.seismoNote = document.getElementById('seismo-note');
+  dom.sparkTotal = document.getElementById('spark-total');
+  dom.sparkSignificant = document.getElementById('spark-significant');
+  dom.sparkDepth = document.getElementById('spark-depth');
+
+  dom.mapEl = document.getElementById('quake-map');
+  dom.mapClock = document.getElementById('map-clock');
+  dom.insightMap = document.getElementById('insight-map');
+  dom.btnMapReplay = document.getElementById('btn-map-replay');
+  dom.btnMapReplayLabel = document.getElementById('btn-map-replay-label');
 }
 
 /* ==========================================================================
@@ -213,6 +244,36 @@ function classifyDepth(depthKm) {
   if (depthKm < 70) return 'Dangkal';
   if (depthKm <= 300) return 'Menengah';
   return 'Dalam';
+}
+
+// Shared magnitude scale: 1 = M4.0-4.4, 2 = M4.5-4.9, 3 = M5.0-5.9, 4 = M>=6.0
+function magLevel(mag) {
+  if (mag >= 6.0) return 4;
+  if (mag >= 5.0) return 3;
+  if (mag >= 4.5) return 2;
+  return 1;
+}
+
+function hexToRgba(hex, alpha) {
+  const clean = hex.replace('#', '');
+  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+  const num = parseInt(full, 16);
+  return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+}
+
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[ch]));
+}
+
+function formatRelativeTime(ms) {
+  const diffMin = Math.max(0, Math.round((Date.now() - ms) / 60000));
+  if (diffMin < 1) return 'baru saja';
+  if (diffMin < 60) return `${diffMin} menit lalu`;
+  const diffHour = Math.round(diffMin / 60);
+  if (diffHour < 24) return `${diffHour} jam lalu`;
+  return `${Math.round(diffHour / 24)} hari lalu`;
 }
 
 function classifyMagnitude(mag) {
@@ -265,7 +326,7 @@ function animateNumber(element, key, targetValue, formatter) {
     return;
   }
 
-  const duration = 520;
+  const duration = 1100;
   const startTime = performance.now();
 
   function tick(now) {
@@ -290,22 +351,23 @@ function animateNumber(element, key, targetValue, formatter) {
 function getChartTheme() {
   const styles = getComputedStyle(document.documentElement);
   const isDark = dom.html.getAttribute('data-theme') === 'dark';
+  const cssVar = (name) => styles.getPropertyValue(name).trim();
   return {
     isDark,
-    textPrimary: styles.getPropertyValue('--text-primary').trim(),
-    textSecondary: styles.getPropertyValue('--text-secondary').trim(),
-    surface: styles.getPropertyValue('--bg-surface').trim(),
-    gridColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(29, 29, 31, 0.07)',
-    axisBorder: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(29, 29, 31, 0.12)',
-    accent: isDark ? '#4DA3FF' : '#0071E3',
-    accentAlpha: isDark ? 'rgba(77, 163, 255, 0.78)' : 'rgba(0, 113, 227, 0.76)',
-    barSecondary: styles.getPropertyValue('--color-bar-secondary').trim(),
-    amber: styles.getPropertyValue('--color-amber').trim(),
-    red: styles.getPropertyValue('--color-red').trim(),
-    tooltipBg: isDark ? '#2C2C2E' : '#1D1D1F',
-    tooltipBorder: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.08)',
-    tooltipText: '#F5F5F7',
-    fontSans: styles.getPropertyValue('--font-sans').trim()
+    textPrimary: cssVar('--text-primary'),
+    textSecondary: cssVar('--text-secondary'),
+    surface: cssVar('--bg-surface'),
+    gridColor: isDark ? 'rgba(148, 186, 255, 0.08)' : 'rgba(15, 23, 42, 0.07)',
+    axisBorder: isDark ? 'rgba(148, 186, 255, 0.16)' : 'rgba(15, 23, 42, 0.12)',
+    accent: cssVar('--color-accent'),
+    barSecondary: cssVar('--color-bar-secondary'),
+    mag: [cssVar('--mag-1'), cssVar('--mag-2'), cssVar('--mag-3'), cssVar('--mag-4')],
+    depth: [cssVar('--depth-1'), cssVar('--depth-2'), cssVar('--depth-3')],
+    tooltipBg: isDark ? '#0F1A2C' : '#0F172A',
+    tooltipBorder: isDark ? 'rgba(34, 211, 238, 0.35)' : 'rgba(255, 255, 255, 0.1)',
+    tooltipText: '#E6EDF7',
+    fontSans: cssVar('--font-sans'),
+    fontMono: cssVar('--font-mono')
   };
 }
 
@@ -324,6 +386,7 @@ function applyTheme(theme, persist = true) {
     }
   }
 
+  setMapTiles();
   if (state.filteredEvents.length > 0 && typeof Chart !== 'undefined') {
     renderCharts(state.filteredEvents);
   }
@@ -336,7 +399,8 @@ function initTheme() {
   } catch {
     saved = null;
   }
-  applyTheme(saved === 'dark' ? 'dark' : 'light', false);
+  // Control-room dark theme is the default; light is opt-in
+  applyTheme(saved === 'light' ? 'light' : 'dark', false);
 }
 
 /* ==========================================================================
@@ -541,7 +605,10 @@ function applyFiltersAndRender() {
   state.filteredEvents = filtered;
   state.visibleRows = 15;
 
+  renderLatestQuake();
+  renderSeismograph(state.rawEvents);
   renderSummaryAndSpotlight(filtered);
+  renderSparklines(filtered);
 
   if (filtered.length === 0) {
     dom.dashboardVisuals.hidden = true;
@@ -558,12 +625,105 @@ function applyFiltersAndRender() {
 
   dom.emptyState.hidden = true;
   dom.dashboardVisuals.hidden = false;
+  if (mapState.map) mapState.map.invalidateSize();
 
   renderMagnitudeBreakdown(filtered);
   if (typeof Chart !== 'undefined') {
     renderCharts(filtered);
   }
+  renderMap(filtered, { animate: false });
   renderCatalogTable();
+}
+
+/* ==========================================================================
+   Live Hero Widgets: Latest Quake Ticker, Seismograph Trace, KPI Sparklines
+   ========================================================================== */
+
+function renderLatestQuake() {
+  const latest = state.rawEvents[0];
+  if (!latest) {
+    dom.latestQuake.hidden = true;
+    return;
+  }
+  dom.latestQuake.hidden = false;
+  dom.latestQuake.dataset.time = String(latest.time);
+  dom.latestMag.textContent = `M ${latest.mag.toFixed(1)}`;
+  dom.latestMag.setAttribute('data-mag', String(magLevel(latest.mag)));
+  dom.latestAgo.textContent = formatRelativeTime(latest.time);
+  dom.latestPlace.textContent = latest.place;
+}
+
+function refreshRelativeTimes() {
+  const t = Number(dom.latestQuake.dataset.time);
+  if (t) dom.latestAgo.textContent = formatRelativeTime(t);
+}
+
+// Seeded pseudo-random so the trace is stable between renders
+function seededNoise(seed) {
+  const x = Math.sin(seed * 12.9898) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+// Draws a seismograph-style trace: one damped oscillation per real quake,
+// amplitude proportional to its magnitude. The path is drawn twice side by
+// side so the CSS scroll animation loops seamlessly.
+function renderSeismograph(events) {
+  const recent = events.slice(0, 40).reverse();
+  if (recent.length === 0) return;
+
+  const halfWidth = 1200;
+  const mid = 50;
+  const spacing = halfWidth / recent.length;
+  const spikes = recent.map((ev, i) => ({
+    x: i * spacing + spacing * (0.3 + seededNoise(i + 1) * 0.4),
+    amp: Math.min(46, 6 + Math.pow(ev.mag - 3.6, 1.6) * 11)
+  }));
+
+  const points = [];
+  for (let x = 0; x <= halfWidth; x += 2) {
+    let y = (seededNoise(x * 0.37) - 0.5) * 3;
+    for (const sp of spikes) {
+      const dx = x - sp.x;
+      if (dx >= 0 && dx < 60) {
+        y += sp.amp * Math.exp(-dx / 14) * Math.sin(dx * 0.9);
+      }
+    }
+    points.push([x, mid - y]);
+  }
+
+  const segment = (offset) => points.map(([x, y]) => `${(x + offset).toFixed(0)} ${y.toFixed(1)}`).join(' L');
+  dom.seismoPath.setAttribute('d', `M${segment(0)} L${segment(halfWidth)}`);
+
+  const strongest = recent.reduce((a, b) => (b.mag > a.mag ? b : a), recent[0]);
+  dom.seismoNote.textContent = `Jejak ${recent.length} gempa terakhir · lonjakan tertinggi M ${strongest.mag.toFixed(1)} · tinggi lonjakan sebanding magnitudo`;
+}
+
+function drawSparkline(svg, values) {
+  svg.textContent = '';
+  if (values.length < 2) return;
+  const max = Math.max(...values, 1);
+  const min = Math.min(...values, 0);
+  const range = max - min || 1;
+  const stepX = 120 / (values.length - 1);
+  const pts = values.map((v, i) => [i * stepX, 30 - ((v - min) / range) * 27]);
+  const line = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const area = document.createElementNS(ns, 'path');
+  area.setAttribute('class', 'spark-area');
+  area.setAttribute('d', `${line} L120 32 L0 32 Z`);
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('class', 'spark-line');
+  path.setAttribute('pathLength', '1');
+  path.setAttribute('d', line);
+  svg.append(area, path);
+}
+
+function renderSparklines(events) {
+  const buckets = buildTimeBuckets(events, state.days);
+  drawSparkline(dom.sparkTotal, buckets.map((b) => b.total));
+  drawSparkline(dom.sparkSignificant, buckets.map((b) => b.significant));
+  drawSparkline(dom.sparkDepth, buckets.map((b) => (b.total ? b.depthSum / b.total : 0)));
 }
 
 function renderSummaryAndSpotlight(events) {
@@ -587,6 +747,8 @@ function renderSummaryAndSpotlight(events) {
     dom.kpiDepthNote.textContent = 'Belum ada kejadian yang cocok';
     dom.focalSeverity.textContent = 'Kosong';
     dom.focalSeverity.removeAttribute('data-level');
+    dom.focalSeverity.removeAttribute('data-mag');
+    dom.focalEvent.removeAttribute('data-mag');
     dom.focalMag.textContent = 'M --';
     dom.focalDepth.textContent = '-- km';
     dom.focalPlace.textContent = 'Tidak ada kejadian untuk filter saat ini.';
@@ -609,8 +771,11 @@ function renderSummaryAndSpotlight(events) {
   }, events[0]);
 
   const cls = classifyMagnitude(strongest.mag);
+  const level = String(magLevel(strongest.mag));
   dom.focalSeverity.textContent = cls.label;
   dom.focalSeverity.setAttribute('data-level', cls.level);
+  dom.focalSeverity.setAttribute('data-mag', level);
+  dom.focalEvent.setAttribute('data-mag', level);
   dom.focalMag.textContent = `M ${strongest.mag.toFixed(1)}`;
   dom.focalDepth.textContent = `Kedalaman ${strongest.depth.toFixed(1)} km (${strongest.depthCategory})`;
   dom.focalPlace.textContent = strongest.place;
@@ -645,11 +810,58 @@ function renderMagnitudeBreakdown(events) {
    Chart.js Visualizations (Apple Minimalist Styling - 4 Chart Types)
    ========================================================================== */
 
-function getAnimationConfig() {
+function getAnimationConfig(extra = {}) {
   if (prefersReducedMotion()) {
     return false;
   }
-  return { duration: 600, easing: 'easeOutQuart' };
+  return { duration: 900, easing: 'easeOutQuart', ...extra };
+}
+
+// Line is drawn point by point from left to right (Chart.js progressive line pattern)
+function getProgressiveLineAnimation(pointCount) {
+  if (prefersReducedMotion()) return false;
+  const totalDuration = 1400;
+  const delayBetween = totalDuration / Math.max(pointCount, 1);
+  const previousY = (ctx) => (ctx.index === 0
+    ? ctx.chart.scales.y.getPixelForValue(0)
+    : ctx.chart.getDatasetMeta(ctx.datasetIndex).data[ctx.index - 1].getProps(['y'], true).y);
+  return {
+    x: {
+      type: 'number',
+      easing: 'linear',
+      duration: delayBetween,
+      from: NaN,
+      delay(ctx) {
+        if (ctx.type !== 'data' || ctx.xStarted) return 0;
+        ctx.xStarted = true;
+        return ctx.index * delayBetween + ctx.datasetIndex * 250;
+      }
+    },
+    y: {
+      type: 'number',
+      easing: 'linear',
+      duration: delayBetween,
+      from: previousY,
+      delay(ctx) {
+        if (ctx.type !== 'data' || ctx.yStarted) return 0;
+        ctx.yStarted = true;
+        return ctx.index * delayBetween + ctx.datasetIndex * 250;
+      }
+    }
+  };
+}
+
+// Staggered entrance: each bar / point starts slightly after the previous one
+function getStaggerAnimation(stepMs, maxDelayMs = 1200) {
+  if (prefersReducedMotion()) return false;
+  return {
+    duration: 800,
+    easing: 'easeOutBack',
+    delay(ctx) {
+      if (ctx.type !== 'data' || ctx.mode !== 'default') return 0;
+      return Math.min(ctx.dataIndex * stepMs + ctx.datasetIndex * 120, maxDelayMs);
+    }
+  };
 }
 
 function destroyChartIfExists(key) {
@@ -659,12 +871,21 @@ function destroyChartIfExists(key) {
   }
 }
 
+const CHART_RENDERERS = {
+  timeline: (events, theme) => renderTimelineChart(events, theme),
+  zones: (events, theme) => renderZoneBarChart(events, theme),
+  depth: (events, theme) => renderDepthDoughnutChart(events, theme),
+  scatter: (events, theme) => renderScatterChart(events, theme)
+};
+
 function renderCharts(events) {
   const theme = getChartTheme();
-  renderTimelineChart(events, theme);
-  renderZoneBarChart(events, theme);
-  renderDepthDoughnutChart(events, theme);
-  renderScatterChart(events, theme);
+  for (const [key, render] of Object.entries(CHART_RENDERERS)) {
+    // Until a chart's panel is on screen we wait, so its entrance animation is actually seen
+    if (!lazyObserverActive || chartSeen.has(key)) {
+      render(events, theme);
+    }
+  }
 }
 
 function buildTimeBuckets(events, days) {
@@ -686,28 +907,24 @@ function buildTimeBuckets(events, days) {
     }
 
     if (!bucketMap.has(key)) {
-      bucketMap.set(key, { key, label, total: 0, significant: 0 });
+      bucketMap.set(key, { key, label, total: 0, significant: 0, depthSum: 0 });
     }
     const bucket = bucketMap.get(key);
     bucket.total += 1;
+    bucket.depthSum += ev.depth;
     if (ev.mag >= 5.0) bucket.significant += 1;
   }
 
   return [...bucketMap.values()].sort((a, b) => a.key.localeCompare(b.key));
 }
 
-function buildAppleAreaGradient(ctx, chartArea, isDark) {
+function buildAreaGradient(ctx, chartArea, color) {
   if (!chartArea) {
-    return isDark ? 'rgba(77, 163, 255, 0.16)' : 'rgba(0, 113, 227, 0.12)';
+    return hexToRgba(color, 0.16);
   }
   const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
-  if (isDark) {
-    grad.addColorStop(0, 'rgba(77, 163, 255, 0.28)');
-    grad.addColorStop(1, 'rgba(77, 163, 255, 0.0)');
-  } else {
-    grad.addColorStop(0, 'rgba(0, 113, 227, 0.18)');
-    grad.addColorStop(1, 'rgba(0, 113, 227, 0.0)');
-  }
+  grad.addColorStop(0, hexToRgba(color, 0.32));
+  grad.addColorStop(1, hexToRgba(color, 0));
   return grad;
 }
 
@@ -735,7 +952,7 @@ function renderTimelineChart(events, theme) {
           borderColor: theme.accent,
           backgroundColor: (context) => {
             const { ctx, chartArea } = context.chart;
-            return buildAppleAreaGradient(ctx, chartArea, theme.isDark);
+            return buildAreaGradient(ctx, chartArea, theme.accent);
           },
           fill: true,
           borderWidth: 2.5,
@@ -749,7 +966,7 @@ function renderTimelineChart(events, theme) {
         {
           label: 'Signifikan (M >= 5.0)',
           data: buckets.map((b) => b.significant),
-          borderColor: theme.red,
+          borderColor: theme.mag[2],
           backgroundColor: 'transparent',
           fill: false,
           borderWidth: 2,
@@ -757,7 +974,7 @@ function renderTimelineChart(events, theme) {
           tension: 0.36,
           pointRadius: buckets.length > 22 ? 2.5 : 3.5,
           pointHoverRadius: 6,
-          pointBackgroundColor: theme.red,
+          pointBackgroundColor: theme.mag[2],
           pointBorderColor: theme.surface,
           pointBorderWidth: 1.5
         }
@@ -766,7 +983,7 @@ function renderTimelineChart(events, theme) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      animation: getAnimationConfig(),
+      animation: getProgressiveLineAnimation(buckets.length),
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: {
@@ -865,7 +1082,9 @@ function renderZoneBarChart(events, theme) {
         {
           label: 'Jumlah Gempa',
           data: sorted.map(([, count]) => count),
-          backgroundColor: sorted.map(([, count], idx) => (idx === 0 && count > 0 ? theme.accent : theme.barSecondary)),
+          // Bar opacity scales with count so the busiest zones glow brightest
+          backgroundColor: sorted.map(([, count]) => hexToRgba(theme.accent, 0.25 + 0.75 * (count / Math.max(topZone[1], 1)))),
+          hoverBackgroundColor: theme.accent,
           borderRadius: 8,
           borderSkipped: false,
           barPercentage: 0.66
@@ -876,7 +1095,7 @@ function renderZoneBarChart(events, theme) {
       indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
-      animation: getAnimationConfig(),
+      animation: getStaggerAnimation(110),
       plugins: {
         legend: { display: false },
         tooltip: {
@@ -955,11 +1174,11 @@ function renderDepthDoughnutChart(events, theme) {
       datasets: [
         {
           data: [dangkal, menengah, dalam],
-          backgroundColor: [theme.red, theme.amber, theme.accent],
+          backgroundColor: theme.depth,
           borderColor: theme.surface,
           borderWidth: 4,
           borderRadius: 6,
-          hoverOffset: 5
+          hoverOffset: 10
         }
       ]
     },
@@ -967,7 +1186,7 @@ function renderDepthDoughnutChart(events, theme) {
       responsive: true,
       maintainAspectRatio: false,
       cutout: '70%',
-      animation: getAnimationConfig(),
+      animation: getAnimationConfig({ duration: 1300, animateRotate: true, animateScale: true }),
       plugins: {
         legend: { display: false },
         tooltip: {
@@ -996,16 +1215,13 @@ function renderScatterChart(events, theme) {
   destroyChartIfExists('scatter');
   const canvas = document.getElementById('chart-scatter');
 
-  const lightPts = [];
-  const sigPts = [];
-  const strongPts = [];
-
-  for (const ev of events) {
-    const pt = { x: ev.depth, y: ev.mag, meta: ev };
-    if (ev.mag >= 6.0) strongPts.push(pt);
-    else if (ev.mag >= 5.0) sigPts.push(pt);
-    else lightPts.push(pt);
+  // Points grouped by the shared magnitude scale (same colours as map and badges)
+  const groups = [[], [], [], []];
+  const chronological = [...events].sort((a, b) => a.time - b.time);
+  for (const ev of chronological) {
+    groups[magLevel(ev.mag) - 1].push({ x: ev.depth, y: ev.mag, meta: ev });
   }
+  const strongPts = groups[3];
 
   const deepest = events.reduce((max, cur) => (cur.depth > max.depth ? cur : max), events[0]);
   const strongShallow = strongPts.filter((p) => p.x < 70).length;
@@ -1023,40 +1239,20 @@ function renderScatterChart(events, theme) {
   charts.scatter = new Chart(canvas, {
     type: 'scatter',
     data: {
-      datasets: [
-        {
-          label: 'M 4.0 - 4.9',
-          data: lightPts,
-          backgroundColor: theme.accentAlpha,
-          borderColor: theme.surface,
-          borderWidth: 0.9,
-          pointRadius: 3.8,
-          pointHoverRadius: 6.5
-        },
-        {
-          label: 'M 5.0 - 5.9',
-          data: sigPts,
-          backgroundColor: theme.amber,
-          borderColor: theme.surface,
-          borderWidth: 1.1,
-          pointRadius: 5,
-          pointHoverRadius: 7.5
-        },
-        {
-          label: 'M >= 6.0',
-          data: strongPts,
-          backgroundColor: theme.red,
-          borderColor: theme.surface,
-          borderWidth: 1.5,
-          pointRadius: 7,
-          pointHoverRadius: 9.5
-        }
-      ]
+      datasets: ['M 4.0 - 4.4', 'M 4.5 - 4.9', 'M 5.0 - 5.9', 'M >= 6.0'].map((label, i) => ({
+        label,
+        data: groups[i],
+        backgroundColor: hexToRgba(theme.mag[i], i === 0 ? 0.7 : 0.85),
+        borderColor: theme.surface,
+        borderWidth: 0.8 + i * 0.3,
+        pointRadius: 3.4 + i * 1.3,
+        pointHoverRadius: 6.5 + i * 1.3
+      }))
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      animation: getAnimationConfig(),
+      animation: getStaggerAnimation(Math.max(0.6, 1000 / Math.max(events.length, 1)), 1100),
       plugins: {
         legend: {
           position: 'top',
@@ -1157,7 +1353,7 @@ function getCatalogEvents() {
   return sorted;
 }
 
-function renderCatalogTable() {
+function renderCatalogTable(animateFrom = 0) {
   const list = getCatalogEvents();
   const visible = list.slice(0, state.visibleRows);
 
@@ -1177,8 +1373,12 @@ function renderCatalogTable() {
   }
 
   const fragment = document.createDocumentFragment();
-  for (const ev of visible) {
+  visible.forEach((ev, idx) => {
     const tr = document.createElement('tr');
+    if (idx >= animateFrom) {
+      tr.className = 'row-enter';
+      tr.style.setProperty('--i', String(idx - animateFrom));
+    }
 
     const tdTime = document.createElement('td');
     tdTime.setAttribute('data-label', 'Waktu (WIB)');
@@ -1191,6 +1391,7 @@ function renderCatalogTable() {
     const cls = classifyMagnitude(ev.mag);
     magBadge.className = 'mag-tag num';
     magBadge.setAttribute('data-level', cls.level);
+    magBadge.setAttribute('data-mag', String(magLevel(ev.mag)));
     magBadge.textContent = `M ${ev.mag.toFixed(1)}`;
     tdMag.appendChild(magBadge);
 
@@ -1224,7 +1425,7 @@ function renderCatalogTable() {
 
     tr.append(tdTime, tdMag, tdDepth, tdPlace, tdLink);
     fragment.appendChild(tr);
-  }
+  });
 
   dom.catalogTbody.appendChild(fragment);
 
@@ -1235,6 +1436,232 @@ function renderCatalogTable() {
   } else {
     dom.btnLoadMore.hidden = true;
   }
+}
+
+/* ==========================================================================
+   Epicenter Map (Leaflet + Esri Gray Canvas basemap, no API key needed)
+   ========================================================================== */
+
+const INDONESIA_BOUNDS = [[-11, 95], [6, 141]];
+
+function markerRadius(mag) {
+  return 3 + Math.pow(Math.max(mag - 4, 0), 1.5) * 2.6;
+}
+
+function setMapTiles() {
+  if (!mapState.map) return;
+  const isDark = dom.html.getAttribute('data-theme') === 'dark';
+  const style = isDark ? 'World_Dark_Gray_Base' : 'World_Light_Gray_Base';
+  if (mapState.tiles) mapState.map.removeLayer(mapState.tiles);
+  mapState.tiles = L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/${style}/MapServer/tile/{z}/{y}/{x}`, {
+    attribution: 'Peta dasar &copy; <a href="https://www.esri.com/">Esri</a>, HERE, Garmin, &copy; OpenStreetMap',
+    maxZoom: 10
+  }).addTo(mapState.map);
+  if (state.filteredEvents.length > 0 && mapState.seen) {
+    renderMap(state.filteredEvents, { animate: false });
+  }
+}
+
+function initMap() {
+  if (mapState.map || typeof L === 'undefined') return;
+  mapState.map = L.map(dom.mapEl, {
+    preferCanvas: true,
+    scrollWheelZoom: false,
+    minZoom: 3,
+    maxBounds: [[-25, 80], [20, 156]]
+  });
+  mapState.map.fitBounds(INDONESIA_BOUNDS);
+  mapState.dotLayer = L.layerGroup().addTo(mapState.map);
+  mapState.rippleLayer = L.layerGroup().addTo(mapState.map);
+  setMapTiles();
+}
+
+function buildQuakeMarker(ev, colors) {
+  const color = colors[magLevel(ev.mag) - 1];
+  const marker = L.circleMarker([ev.lat, ev.lon], {
+    radius: markerRadius(ev.mag),
+    color,
+    weight: 1,
+    fillColor: color,
+    fillOpacity: 0.55,
+    opacity: 0.9
+  });
+  marker.bindTooltip(
+    `<strong>M ${ev.mag.toFixed(1)}</strong> · ${escapeHtml(ev.zone)}<br>${escapeHtml(ev.place)}` +
+    `<span class="tt-sub">Kedalaman ${ev.depth.toFixed(1)} km (${ev.depthCategory}) · ${escapeHtml(formatWibDateTime(ev.time))}</span>`,
+    { className: 'quake-tooltip', direction: 'top', offset: [0, -4] }
+  );
+  return marker;
+}
+
+function addRippleMarker(ev) {
+  const size = Math.round(markerRadius(ev.mag) * 2 + 10);
+  const icon = L.divIcon({
+    className: '',
+    html: `<div class="quake-ripple" data-mag="${magLevel(ev.mag)}" style="width:${size}px;height:${size}px"><span></span><span></span><span></span></div>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2]
+  });
+  L.marker([ev.lat, ev.lon], { icon, interactive: false, keyboard: false }).addTo(mapState.rippleLayer);
+}
+
+// Pulsing rings mark the most recent and the strongest quake in the current filter
+function addRipples(events) {
+  if (events.length === 0) return;
+  const latest = events.reduce((a, b) => (b.time > a.time ? b : a), events[0]);
+  const strongest = events.reduce((a, b) => (b.mag > a.mag ? b : a), events[0]);
+  addRippleMarker(latest);
+  if (strongest.id !== latest.id) addRippleMarker(strongest);
+}
+
+function stopReplay() {
+  if (mapState.replayFrame) cancelAnimationFrame(mapState.replayFrame);
+  mapState.replayFrame = null;
+  dom.mapClock.hidden = true;
+  dom.btnMapReplay.disabled = false;
+  dom.btnMapReplay.removeAttribute('data-playing');
+  dom.btnMapReplayLabel.textContent = 'Putar Ulang Kronologi';
+}
+
+function updateMapInsight(events) {
+  if (events.length === 0) return;
+  const east = events.filter((ev) => ev.lon >= 120).length;
+  const eastPct = ((east / events.length) * 100).toFixed(0);
+  const strongest = events.reduce((a, b) => (b.mag > a.mag ? b : a), events[0]);
+  dom.insightMap.textContent = `${events.length.toLocaleString('id-ID')} episenter ditampilkan, ${eastPct}% di antaranya berada di timur 120° BT (Sulawesi, Maluku, Nusa Tenggara Timur, Papua). Gempa terkuat: M ${strongest.mag.toFixed(1)} di ${strongest.place}. Lingkaran berdenyut menandai gempa terbaru dan terkuat.`;
+}
+
+// animate = true replays every quake in time order (about 6 seconds);
+// each dot pops in at 3x size and settles to its normal radius.
+function renderMap(events, { animate }) {
+  updateMapInsight(events);
+  if (!mapState.map || !mapState.seen) return;
+
+  stopReplay();
+  mapState.dotLayer.clearLayers();
+  mapState.rippleLayer.clearLayers();
+
+  const colors = getChartTheme().mag;
+  const ordered = [...events].sort((a, b) => a.time - b.time);
+
+  if (!animate || prefersReducedMotion() || ordered.length === 0) {
+    ordered.forEach((ev) => buildQuakeMarker(ev, colors).addTo(mapState.dotLayer));
+    addRipples(ordered);
+    return;
+  }
+
+  const duration = 6000;
+  const popMs = 450;
+  const startTime = ordered[0].time;
+  const span = Math.max(ordered[ordered.length - 1].time - startTime, 1);
+  const popping = [];
+  let nextIndex = 0;
+  const t0 = performance.now();
+
+  dom.mapClock.hidden = false;
+  dom.btnMapReplay.disabled = true;
+  dom.btnMapReplay.setAttribute('data-playing', 'true');
+  dom.btnMapReplayLabel.textContent = 'Memutar kronologi...';
+
+  function frame(now) {
+    const progress = Math.min((now - t0) / duration, 1);
+    const simTime = startTime + span * progress;
+
+    while (nextIndex < ordered.length && ordered[nextIndex].time <= simTime) {
+      const ev = ordered[nextIndex];
+      const marker = buildQuakeMarker(ev, colors);
+      const base = markerRadius(ev.mag);
+      marker.setRadius(base * 3);
+      marker.setStyle({ fillOpacity: 0.9 });
+      marker.addTo(mapState.dotLayer);
+      popping.push({ marker, base, born: now });
+      nextIndex += 1;
+    }
+
+    for (let i = popping.length - 1; i >= 0; i -= 1) {
+      const p = popping[i];
+      const k = Math.min((now - p.born) / popMs, 1);
+      const eased = 1 - Math.pow(1 - k, 3);
+      p.marker.setRadius(p.base * (3 - 2 * eased));
+      p.marker.setStyle({ fillOpacity: 0.9 - 0.35 * eased });
+      if (k >= 1) popping.splice(i, 1);
+    }
+
+    dom.mapClock.textContent = formatWibDateTime(simTime);
+
+    if (progress < 1 || popping.length > 0) {
+      mapState.replayFrame = requestAnimationFrame(frame);
+    } else {
+      stopReplay();
+      addRipples(ordered);
+    }
+  }
+
+  mapState.replayFrame = requestAnimationFrame(frame);
+}
+
+/* ==========================================================================
+   Scroll-Driven Entrances (IntersectionObserver)
+   ========================================================================== */
+
+function initScrollEffects() {
+  if (!('IntersectionObserver' in window)) {
+    initMap();
+    mapState.seen = true;
+    return;
+  }
+
+  // 1) Panels fade and slide in as they enter the viewport
+  if (!prefersReducedMotion()) {
+    dom.html.classList.add('reveal-on');
+    const targets = document.querySelectorAll('.kpi-card, .filter-bar, .viz-panel, .side-panel, .catalog-panel, .source-card');
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    targets.forEach((el) => {
+      el.classList.add('reveal');
+      revealObserver.observe(el);
+    });
+  }
+
+  // 2) Each chart is first drawn when visible, so its entrance animation plays on screen
+  lazyObserverActive = true;
+  const canvasKeys = {
+    'chart-timeline': 'timeline',
+    'chart-zones': 'zones',
+    'chart-depth': 'depth',
+    'chart-scatter': 'scatter'
+  };
+  const chartObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      const key = canvasKeys[entry.target.id];
+      chartSeen.add(key);
+      chartObserver.unobserve(entry.target);
+      if (state.filteredEvents.length > 0 && typeof Chart !== 'undefined') {
+        CHART_RENDERERS[key](state.filteredEvents, getChartTheme());
+      }
+    });
+  }, { threshold: 0.3 });
+  Object.keys(canvasKeys).forEach((id) => chartObserver.observe(document.getElementById(id)));
+
+  // 3) Map is created on first view and plays the chronological replay once
+  const mapObserver = new IntersectionObserver((entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    mapObserver.disconnect();
+    initMap();
+    if (!mapState.map) return;
+    mapState.seen = true;
+    mapState.map.invalidateSize();
+    mapState.map.fitBounds(INDONESIA_BOUNDS);
+    renderMap(state.filteredEvents, { animate: true });
+  }, { threshold: 0.35 });
+  mapObserver.observe(dom.mapEl);
 }
 
 /* ==========================================================================
@@ -1349,8 +1776,14 @@ function bindEvents() {
   });
 
   dom.btnLoadMore.addEventListener('click', () => {
+    const previous = state.visibleRows;
     state.visibleRows += 15;
-    renderCatalogTable();
+    renderCatalogTable(previous);
+  });
+
+  dom.btnMapReplay.addEventListener('click', () => {
+    if (!mapState.map) return;
+    renderMap(state.filteredEvents, { animate: true });
   });
 }
 
@@ -1362,5 +1795,7 @@ document.addEventListener('DOMContentLoaded', () => {
   cacheDom();
   initTheme();
   bindEvents();
+  initScrollEffects();
   loadPeriodData(state.days);
+  setInterval(refreshRelativeTimes, 60000);
 });
