@@ -1,51 +1,55 @@
 /* ==========================================================================
-   Pantau Gempa Indonesia - Deep Navy + Cyan Design System (Wave Layout)
+   Pantau Gempa Indonesia - Forest Green Design System (Wave Layout)
    - Page alternates dark bands and light "paper" bands joined by SVG waves.
-   - Brand colours: cyan (primary accent) and teal (secondary accent) only.
+   - Brand palette: #E3EED4, #AEC3B0, #6B9071, #375534, #0F2A1D.
    - Red / orange / yellow / purple are reserved for the magnitude scale.
-   - Depth categories use the cool brand family (cyan -> teal -> steel blue).
+   - Depth categories use the green brand family (light -> deep).
    - Light tokens are shared by light mode AND by light bands in dark mode,
      so every component inside a light band automatically renders correctly.
    ========================================================================== */
 
-/* ---- Light tokens (light mode, and light bands inside dark mode) ---- */
+/* ---- Light tokens (light mode, and light bands inside dark mode) ----
+   Palette: #E3EED4 sage, #AEC3B0 mist, #6B9071 fern, #375534 forest, #0F2A1D deep forest */
 :root,
 html[data-theme="dark"] .band-light {
   color-scheme: light;
-  --bg-page: #F4F7FB;
+  --bg-page: #F3F7EC;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #EEF3F8;
-  --bg-track: #E3EAF2;
-  --bg-hover: #E6EDF5;
-  --bg-header-glass: rgba(244, 247, 251, 0.85);
-  --grid-line: rgba(17, 28, 45, 0.035);
+  --bg-subtle: #EEF4E6;
+  --bg-track: #DCE7D0;
+  --bg-hover: #E6EFDC;
+  --bg-header-glass: rgba(243, 247, 236, 0.88);
+  --grid-line: rgba(15, 42, 29, 0.05);
 
-  --band-dark-bg: #E8EEF5;
-  --band-light-bg: #FAFBFD;
-  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.96), rgba(246, 249, 252, 0.92));
-  --glass-border: rgba(17, 28, 45, 0.10);
+  --band-dark-bg: #F3F7EC;
+  --band-light-bg: #E3EED4;
+  --glass-bg: linear-gradient(160deg, rgba(255, 255, 255, 0.95), rgba(250, 252, 246, 0.92));
+  --glass-border: rgba(55, 85, 52, 0.14);
   --flow-opacity: 0.35;
 
-  --text-primary: #0E1A2B;
-  --text-secondary: #4F627A;
-  --text-muted-on-subtle: #4F627A;
+  --text-primary: #0F2A1D;
+  --text-secondary: #375534;
+  --text-muted-on-subtle: #375534;
 
-  --border-hairline: rgba(17, 28, 45, 0.10);
-  --border-strong: rgba(17, 28, 45, 0.16);
-  --border-glow: rgba(10, 127, 145, 0.40);
-  --border-control: #8494A8;
+  --border-hairline: rgba(55, 85, 52, 0.14);
+  --border-strong: rgba(55, 85, 52, 0.24);
+  --border-glow: rgba(55, 85, 52, 0.45);
+  --border-control: #6B9071;
 
-  --color-accent: #0A7F91;
-  --color-accent-hover: #086A79;
-  --color-accent-link: #0A7287;
-  --color-accent-tint: #E3F5F8;
-  --color-accent-text: #086A79;
+  /* Primary accent: forest */
+  --color-accent: #375534;
+  --color-accent-hover: #0F2A1D;
+  --color-accent-link: #375534;
+  --color-accent-tint: #E3EED4;
+  --color-accent-text: #375534;
   --color-on-accent: #FFFFFF;
 
-  --color-teal: #0F8A7E;
-  --color-teal-tint: #E2F4F1;
-  --color-teal-text: #0B6E64;
+  /* Secondary accent: fern */
+  --color-teal: #6B9071;
+  --color-teal-tint: #E3EED4;
+  --color-teal-text: #375534;
 
+  /* Status tones (connection fallback / error banners only) */
   --color-red: #D7263D;
   --color-red-tint: #FCEBED;
   --color-red-text: #B41E33;
@@ -53,23 +57,23 @@ html[data-theme="dark"] .band-light {
   --color-amber-tint: #FDF0E6;
   --color-amber-text: #96430A;
 
-  /* Magnitude scale: 1 = M4.0-4.4, 2 = M4.5-4.9, 3 = M5.0-5.9, 4 = M>=6.0 */
+  /* Magnitude scale (data colours, unchanged): 1 = M4.0-4.4 ... 4 = M>=6.0 */
   --mag-1: #866300;
   --mag-2: #B94E08;
   --mag-3: #D7263D;
   --mag-4: #7C4DDB;
 
-  /* Depth scale: 1 = Dangkal, 2 = Menengah, 3 = Dalam */
-  --depth-1: #0A8FA3;
-  --depth-2: #0F8A7E;
-  --depth-3: #4A6F9C;
+  /* Depth scale: 1 = Dangkal, 2 = Menengah, 3 = Dalam (light -> deep green) */
+  --depth-1: #6B9071;
+  --depth-2: #375534;
+  --depth-3: #0F2A1D;
 
-  --shadow-card: 0 1px 2px rgba(14, 26, 43, 0.05), 0 6px 20px rgba(14, 26, 43, 0.05);
-  --shadow-hover: 0 10px 28px rgba(14, 26, 43, 0.10);
-  --shadow-float: 0 24px 60px rgba(14, 26, 43, 0.16);
-  --shadow-thumb: 0 1px 3px rgba(14, 26, 43, 0.14), 0 0 0 1px rgba(14, 26, 43, 0.05);
+  --shadow-card: 0 1px 2px rgba(15, 42, 29, 0.05), 0 6px 20px rgba(15, 42, 29, 0.05);
+  --shadow-hover: 0 10px 28px rgba(15, 42, 29, 0.10);
+  --shadow-float: 0 24px 60px rgba(15, 42, 29, 0.16);
+  --shadow-thumb: 0 1px 3px rgba(15, 42, 29, 0.14), 0 0 0 1px rgba(15, 42, 29, 0.05);
 
-  --focus-ring: #0A7F91;
+  --focus-ring: #375534;
 }
 
 :root {
@@ -86,42 +90,42 @@ html[data-theme="dark"] .band-light {
   --wave-h: clamp(48px, 8vw, 120px);
 }
 
-/* ---- Dark tokens (default theme): deep navy + cyan ---- */
+/* ---- Dark tokens (default theme): deep forest + sage ---- */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg-page: #080D18;
-  --bg-surface: #111C2D;
-  --bg-subtle: #172438;
-  --bg-track: #1C2B42;
-  --bg-hover: #1F3049;
-  --bg-header-glass: rgba(8, 13, 24, 0.82);
-  --grid-line: rgba(140, 180, 220, 0.03);
+  --bg-page: #0F2A1D;
+  --bg-surface: #163522;
+  --bg-subtle: #1C3E29;
+  --bg-track: #24482F;
+  --bg-hover: #2A5236;
+  --bg-header-glass: rgba(15, 42, 29, 0.86);
+  --grid-line: rgba(174, 195, 176, 0.06);
 
-  --band-dark-bg: #080D18;
-  --band-light-bg: #FAFBFD;
-  --glass-bg: linear-gradient(160deg, rgba(27, 46, 72, 0.72), rgba(13, 22, 38, 0.78));
-  --glass-border: rgba(140, 180, 220, 0.16);
-  --flow-opacity: 1;
+  --band-dark-bg: #0F2A1D;
+  --band-light-bg: #E3EED4;
+  --glass-bg: linear-gradient(160deg, rgba(55, 85, 52, 0.55), rgba(22, 53, 34, 0.75));
+  --glass-border: rgba(174, 195, 176, 0.18);
+  --flow-opacity: 0.9;
 
-  --text-primary: #E8F0FA;
-  --text-secondary: #93A6BF;
-  --text-muted-on-subtle: #A4B5CB;
+  --text-primary: #E3EED4;
+  --text-secondary: #AEC3B0;
+  --text-muted-on-subtle: #AEC3B0;
 
-  --border-hairline: rgba(140, 180, 220, 0.12);
-  --border-strong: rgba(140, 180, 220, 0.20);
-  --border-glow: rgba(22, 196, 217, 0.42);
-  --border-control: #4E6383;
+  --border-hairline: rgba(174, 195, 176, 0.14);
+  --border-strong: rgba(174, 195, 176, 0.24);
+  --border-glow: rgba(174, 195, 176, 0.50);
+  --border-control: #6B9071;
 
-  --color-accent: #16C4D9;
-  --color-accent-hover: #4FD6E6;
-  --color-accent-link: #5AD8E8;
-  --color-accent-tint: rgba(22, 196, 217, 0.12);
-  --color-accent-text: #8FE6F1;
-  --color-on-accent: #061420;
+  --color-accent: #AEC3B0;
+  --color-accent-hover: #E3EED4;
+  --color-accent-link: #C8DBBE;
+  --color-accent-tint: rgba(174, 195, 176, 0.14);
+  --color-accent-text: #E3EED4;
+  --color-on-accent: #0F2A1D;
 
-  --color-teal: #2DD4BF;
-  --color-teal-tint: rgba(45, 212, 191, 0.12);
-  --color-teal-text: #7EE8D9;
+  --color-teal: #6B9071;
+  --color-teal-tint: rgba(107, 144, 113, 0.22);
+  --color-teal-text: #C8DBBE;
 
   --color-red: #F4566B;
   --color-red-tint: rgba(244, 86, 107, 0.14);
@@ -135,16 +139,16 @@ html[data-theme="dark"] {
   --mag-3: #F4566B;
   --mag-4: #B08CFF;
 
-  --depth-1: #16C4D9;
-  --depth-2: #2DD4BF;
-  --depth-3: #5B86C4;
+  --depth-1: #E3EED4;
+  --depth-2: #AEC3B0;
+  --depth-3: #6B9071;
 
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px rgba(0, 0, 0, 0.30);
+  --shadow-card: 0 1px 0 rgba(227, 238, 212, 0.03) inset, 0 10px 30px rgba(0, 0, 0, 0.30);
   --shadow-hover: 0 14px 36px rgba(0, 0, 0, 0.40);
-  --shadow-float: 0 30px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(22, 196, 217, 0.08);
-  --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.10);
+  --shadow-float: 0 30px 70px rgba(0, 0, 0, 0.50), 0 0 0 1px rgba(174, 195, 176, 0.08);
+  --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(227, 238, 212, 0.10);
 
-  --focus-ring: #5AD8E8;
+  --focus-ring: #E3EED4;
 }
 
 /* ==========================================================================
@@ -237,19 +241,11 @@ a[href], button, select, label[for], [role="button"] {
 
 .band-dark {
   background-color: var(--band-dark-bg);
-  background-image:
-    radial-gradient(900px 500px at 85% 10%, color-mix(in srgb, var(--color-accent) 7%, transparent), transparent 70%),
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: auto, 48px 48px, 48px 48px;
 }
 
 .band-light {
   z-index: 2;
   background-color: var(--band-light-bg);
-  background-image:
-    radial-gradient(700px 400px at 10% 20%, rgba(10, 127, 145, 0.05), transparent 70%),
-    radial-gradient(600px 400px at 95% 90%, rgba(15, 138, 126, 0.05), transparent 70%);
   padding-block: clamp(3.5rem, 7vw, 6rem);
 }
 
@@ -1072,11 +1068,11 @@ html[data-theme="dark"] .icon-moon {
   margin-inline: auto;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 50% 50%, #14263F 0%, #0B1526 62%, #070C16 100%);
+    radial-gradient(circle at 50% 50%, #375534 0%, #163522 58%, #0F2A1D 100%);
   box-shadow:
-    0 30px 70px rgba(8, 13, 24, 0.35),
-    0 0 0 10px rgba(10, 127, 145, 0.06),
-    inset 0 0 60px rgba(22, 196, 217, 0.12);
+    0 30px 70px rgba(15, 42, 29, 0.35),
+    0 0 0 10px rgba(107, 144, 113, 0.12),
+    inset 0 0 60px rgba(174, 195, 176, 0.14);
   overflow: hidden;
   isolation: isolate;
 }
@@ -1087,8 +1083,8 @@ html[data-theme="dark"] .icon-moon {
   inset: -20%;
   z-index: -1;
   background:
-    radial-gradient(closest-side at 30% 30%, rgba(22, 196, 217, 0.25), transparent),
-    radial-gradient(closest-side at 75% 70%, rgba(45, 212, 191, 0.18), transparent);
+    radial-gradient(closest-side at 30% 30%, rgba(107, 144, 113, 0.35), transparent),
+    radial-gradient(closest-side at 75% 70%, rgba(174, 195, 176, 0.30), transparent);
   filter: blur(30px);
 }
 
@@ -1096,7 +1092,7 @@ html[data-theme="dark"] .icon-moon {
   position: absolute;
   inset: var(--inset);
   border-radius: 50%;
-  border: 1px solid rgba(22, 196, 217, 0.18);
+  border: 1px solid rgba(174, 195, 176, 0.22);
 }
 
 .radar-rings span:nth-child(1) { --inset: 12%; }
@@ -1107,7 +1103,7 @@ html[data-theme="dark"] .icon-moon {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  background: conic-gradient(from 0deg, rgba(22, 196, 217, 0.35), rgba(22, 196, 217, 0) 70deg, transparent 360deg);
+  background: conic-gradient(from 0deg, rgba(174, 195, 176, 0.38), rgba(174, 195, 176, 0) 70deg, transparent 360deg);
 }
 
 .radar-dots {
@@ -1136,11 +1132,11 @@ html[data-theme="dark"] .icon-moon {
   font-size: 0.68rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #E8F0FA;
+  color: #E3EED4;
 }
 
 .radar-label span {
-  color: #93A6BF;
+  color: #AEC3B0;
   letter-spacing: 0.04em;
   text-transform: none;
 }
