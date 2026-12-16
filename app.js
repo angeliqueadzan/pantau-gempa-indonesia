@@ -2,6 +2,7 @@
 
 /* ==========================================================================
    Pantau Gempa Indonesia - Interactive Seismic Dashboard (USGS API + Chart.js)
+   Apple / iOS Minimalist Edition
    ========================================================================== */
 
 const USGS_BASE_URL = 'https://earthquake.usgs.gov/fdsnws/event/1/query';
@@ -150,7 +151,7 @@ function cacheDom() {
   dom.kpiDepth = document.getElementById('kpi-depth');
   dom.kpiDepthNote = document.getElementById('kpi-depth-note');
 
-  dom.filterDays = document.getElementById('filter-days');
+  dom.periodButtons = Array.from(document.querySelectorAll('#period-group .seg-btn'));
   dom.filterMinMag = document.getElementById('filter-min-mag');
   dom.filterZone = document.getElementById('filter-zone');
   dom.filterDepth = document.getElementById('filter-depth');
@@ -215,8 +216,8 @@ function classifyDepth(depthKm) {
 }
 
 function classifyMagnitude(mag) {
-  if (mag >= 6.0) return { label: 'Kuat (M >= 6.0)', level: 'strong' };
-  if (mag >= 5.0) return { label: 'Signifikan (M 5.0 - 5.9)', level: 'significant' };
+  if (mag >= 6.0) return { label: 'Kuat · M >= 6.0', level: 'strong' };
+  if (mag >= 5.0) return { label: 'Signifikan · M 5.0 - 5.9', level: 'significant' };
   return { label: 'Ringan / Sedang', level: 'light' };
 }
 
@@ -283,7 +284,7 @@ function animateNumber(element, key, targetValue, formatter) {
 }
 
 /* ==========================================================================
-   Theme Management (Light & Dark Observatory)
+   Theme Management (iOS Light & System Dark)
    ========================================================================== */
 
 function getChartTheme() {
@@ -294,16 +295,17 @@ function getChartTheme() {
     textPrimary: styles.getPropertyValue('--text-primary').trim(),
     textSecondary: styles.getPropertyValue('--text-secondary').trim(),
     surface: styles.getPropertyValue('--bg-surface').trim(),
-    borderHairline: styles.getPropertyValue('--border-hairline').trim(),
-    blue: styles.getPropertyValue('--color-blue').trim(),
-    blueFill: isDark ? 'rgba(117, 180, 218, 0.16)' : 'rgba(36, 80, 107, 0.14)',
+    gridColor: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(29, 29, 31, 0.07)',
+    axisBorder: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(29, 29, 31, 0.12)',
+    accent: isDark ? '#4DA3FF' : '#0071E3',
+    accentAlpha: isDark ? 'rgba(77, 163, 255, 0.78)' : 'rgba(0, 113, 227, 0.76)',
+    barSecondary: styles.getPropertyValue('--color-bar-secondary').trim(),
     amber: styles.getPropertyValue('--color-amber').trim(),
-    accent: styles.getPropertyValue('--color-accent').trim(),
-    accentFill: isDark ? 'rgba(238, 116, 101, 0.24)' : 'rgba(184, 51, 36, 0.16)',
-    tooltipBg: isDark ? '#0B0E12' : '#171A1F',
-    tooltipText: '#F6F3EC',
-    fontSans: styles.getPropertyValue('--font-sans').trim(),
-    fontMono: styles.getPropertyValue('--font-mono').trim()
+    red: styles.getPropertyValue('--color-red').trim(),
+    tooltipBg: isDark ? '#2C2C2E' : '#1D1D1F',
+    tooltipBorder: isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(255, 255, 255, 0.08)',
+    tooltipText: '#F5F5F7',
+    fontSans: styles.getPropertyValue('--font-sans').trim()
   };
 }
 
@@ -312,7 +314,7 @@ function applyTheme(theme, persist = true) {
   dom.html.setAttribute('data-theme', next);
   dom.themeToggle.setAttribute('aria-pressed', String(next === 'dark'));
   dom.themeToggle.setAttribute('aria-label', next === 'dark' ? 'Ubah ke mode terang' : 'Ubah ke mode gelap');
-  dom.themeToggleLabel.textContent = next === 'dark' ? 'Mode Terang' : 'Mode Gelap';
+  dom.themeToggleLabel.textContent = next === 'dark' ? 'Terang' : 'Gelap';
 
   if (persist) {
     try {
@@ -427,10 +429,18 @@ function hideStateBanner() {
   dom.stateBanner.hidden = true;
 }
 
+function syncPeriodButtons(days) {
+  dom.periodButtons.forEach((btn) => {
+    const active = Number(btn.dataset.days) === days;
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
 async function loadPeriodData(days, forceRefresh = false) {
   const queryUrl = buildUsgsUrl(days);
   state.activeQueryUrl = queryUrl;
   dom.activeQueryUrl.textContent = queryUrl;
+  syncPeriodButtons(days);
 
   if (!forceRefresh && rawCache.has(days)) {
     const cached = rawCache.get(days);
@@ -516,7 +526,7 @@ async function loadPeriodData(days, forceRefresh = false) {
 function applyFiltersAndRender() {
   if (state.lastUpdated) {
     dom.lastUpdated.textContent = state.isFallback
-      ? `${formatWibDateTime(state.lastUpdated)} (Snapshot cadangan)`
+      ? `${formatWibDateTime(state.lastUpdated)} (Snapshot)`
       : formatWibDateTime(state.lastUpdated);
     dom.lastUpdated.setAttribute('datetime', new Date(state.lastUpdated).toISOString());
   }
@@ -568,7 +578,7 @@ function renderSummaryAndSpotlight(events) {
   animateNumber(dom.kpiDepth, 'depth', avgDepth, (v) => `${v.toFixed(1)} km`);
 
   const zoneText = state.zone === 'all' ? 'seluruh Indonesia' : state.zone;
-  dom.kpiTotalNote.textContent = `Dalam ${state.days} hari terakhir di ${zoneText}`;
+  dom.kpiTotalNote.textContent = `${state.days} hari terakhir di ${zoneText}`;
 
   const sigPct = total > 0 ? ((sigCount / total) * 100).toFixed(1) : '0.0';
   dom.kpiSignificantNote.textContent = `${sigPct}% dari total kejadian terpilih`;
@@ -632,7 +642,7 @@ function renderMagnitudeBreakdown(events) {
 }
 
 /* ==========================================================================
-   Chart.js Visualizations (4 Distinct Chart Types)
+   Chart.js Visualizations (Apple Minimalist Styling - 4 Chart Types)
    ========================================================================== */
 
 function getAnimationConfig() {
@@ -669,7 +679,6 @@ function buildTimeBuckets(events, days) {
       key = d.toISOString().slice(0, 10);
       label = formatShortDate(ev.time);
     } else {
-      // Group by Monday of the week (WIB)
       const dayOfWeek = (d.getUTCDay() + 6) % 7;
       const weekStart = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dayOfWeek));
       key = weekStart.toISOString().slice(0, 10);
@@ -685,6 +694,21 @@ function buildTimeBuckets(events, days) {
   }
 
   return [...bucketMap.values()].sort((a, b) => a.key.localeCompare(b.key));
+}
+
+function buildAppleAreaGradient(ctx, chartArea, isDark) {
+  if (!chartArea) {
+    return isDark ? 'rgba(77, 163, 255, 0.16)' : 'rgba(0, 113, 227, 0.12)';
+  }
+  const grad = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+  if (isDark) {
+    grad.addColorStop(0, 'rgba(77, 163, 255, 0.28)');
+    grad.addColorStop(1, 'rgba(77, 163, 255, 0.0)');
+  } else {
+    grad.addColorStop(0, 'rgba(0, 113, 227, 0.18)');
+    grad.addColorStop(1, 'rgba(0, 113, 227, 0.0)');
+  }
+  return grad;
 }
 
 function renderTimelineChart(events, theme) {
@@ -708,27 +732,34 @@ function renderTimelineChart(events, theme) {
         {
           label: 'Total Kejadian',
           data: buckets.map((b) => b.total),
-          borderColor: theme.blue,
-          backgroundColor: theme.blueFill,
+          borderColor: theme.accent,
+          backgroundColor: (context) => {
+            const { ctx, chartArea } = context.chart;
+            return buildAppleAreaGradient(ctx, chartArea, theme.isDark);
+          },
           fill: true,
-          borderWidth: 2.4,
-          tension: 0.25,
+          borderWidth: 2.5,
+          tension: 0.36,
           pointRadius: buckets.length > 22 ? 2.5 : 3.5,
           pointHoverRadius: 6,
-          pointBackgroundColor: theme.blue
+          pointBackgroundColor: theme.accent,
+          pointBorderColor: theme.surface,
+          pointBorderWidth: 1.5
         },
         {
-          label: 'Gempa Signifikan (M >= 5.0)',
+          label: 'Signifikan (M >= 5.0)',
           data: buckets.map((b) => b.significant),
-          borderColor: theme.accent,
-          backgroundColor: theme.accentFill,
+          borderColor: theme.red,
+          backgroundColor: 'transparent',
           fill: false,
-          borderWidth: 2.2,
+          borderWidth: 2,
           borderDash: [5, 4],
-          tension: 0.25,
+          tension: 0.36,
           pointRadius: buckets.length > 22 ? 2.5 : 3.5,
           pointHoverRadius: 6,
-          pointBackgroundColor: theme.accent
+          pointBackgroundColor: theme.red,
+          pointBorderColor: theme.surface,
+          pointBorderWidth: 1.5
         }
       ]
     },
@@ -745,18 +776,24 @@ function renderTimelineChart(events, theme) {
             color: theme.textPrimary,
             font: { family: theme.fontSans, size: 12, weight: '600' },
             usePointStyle: true,
-            boxWidth: 10,
-            padding: 16
+            pointStyle: 'circle',
+            boxWidth: 8,
+            boxHeight: 8,
+            padding: 18
           }
         },
         tooltip: {
           backgroundColor: theme.tooltipBg,
+          borderColor: theme.tooltipBorder,
+          borderWidth: 1,
           titleColor: theme.tooltipText,
           bodyColor: theme.tooltipText,
           padding: 12,
-          cornerRadius: 6,
-          titleFont: { family: theme.fontSans, weight: '700' },
-          bodyFont: { family: theme.fontMono, size: 12 },
+          cornerRadius: 12,
+          displayColors: true,
+          boxPadding: 5,
+          titleFont: { family: theme.fontSans, size: 12, weight: '600' },
+          bodyFont: { family: theme.fontSans, size: 12, weight: '500' },
           callbacks: {
             title(items) {
               return `${state.days <= 30 ? 'Tanggal' : 'Pekan mulai'} ${items[0].label}`;
@@ -772,19 +809,19 @@ function renderTimelineChart(events, theme) {
           grid: { display: false },
           ticks: {
             color: theme.textSecondary,
-            font: { family: theme.fontMono, size: 11 },
+            font: { family: theme.fontSans, size: 11, weight: '500' },
             maxRotation: 0,
             autoSkip: true,
             maxTicksLimit: 9
           },
-          border: { color: theme.borderHairline }
+          border: { color: theme.axisBorder }
         },
         y: {
           beginAtZero: true,
-          grid: { color: theme.borderHairline },
+          grid: { color: theme.gridColor },
           ticks: {
             color: theme.textSecondary,
-            font: { family: theme.fontMono, size: 11 },
+            font: { family: theme.fontSans, size: 11, weight: '500' },
             precision: 0
           },
           title: {
@@ -828,9 +865,10 @@ function renderZoneBarChart(events, theme) {
         {
           label: 'Jumlah Gempa',
           data: sorted.map(([, count]) => count),
-          backgroundColor: sorted.map(([, count], idx) => (idx === 0 && count > 0 ? theme.accent : theme.blue)),
-          borderRadius: 4,
-          barPercentage: 0.72
+          backgroundColor: sorted.map(([, count], idx) => (idx === 0 && count > 0 ? theme.accent : theme.barSecondary)),
+          borderRadius: 8,
+          borderSkipped: false,
+          barPercentage: 0.66
         }
       ]
     },
@@ -843,11 +881,14 @@ function renderZoneBarChart(events, theme) {
         legend: { display: false },
         tooltip: {
           backgroundColor: theme.tooltipBg,
+          borderColor: theme.tooltipBorder,
+          borderWidth: 1,
           titleColor: theme.tooltipText,
           bodyColor: theme.tooltipText,
           padding: 12,
-          cornerRadius: 6,
-          bodyFont: { family: theme.fontMono, size: 12 },
+          cornerRadius: 12,
+          titleFont: { family: theme.fontSans, size: 12, weight: '600' },
+          bodyFont: { family: theme.fontSans, size: 12, weight: '500' },
           callbacks: {
             label(ctx) {
               const val = ctx.parsed.x;
@@ -860,10 +901,10 @@ function renderZoneBarChart(events, theme) {
       scales: {
         x: {
           beginAtZero: true,
-          grid: { color: theme.borderHairline },
+          grid: { color: theme.gridColor },
           ticks: {
             color: theme.textSecondary,
-            font: { family: theme.fontMono, size: 11 },
+            font: { family: theme.fontSans, size: 11, weight: '500' },
             precision: 0
           },
           border: { display: false }
@@ -872,9 +913,9 @@ function renderZoneBarChart(events, theme) {
           grid: { display: false },
           ticks: {
             color: theme.textPrimary,
-            font: { family: theme.fontSans, size: 12, weight: '600' }
+            font: { family: theme.fontSans, size: 12, weight: '500' }
           },
-          border: { color: theme.borderHairline }
+          border: { display: false }
         }
       }
     }
@@ -914,27 +955,31 @@ function renderDepthDoughnutChart(events, theme) {
       datasets: [
         {
           data: [dangkal, menengah, dalam],
-          backgroundColor: [theme.accent, theme.amber, theme.blue],
+          backgroundColor: [theme.red, theme.amber, theme.accent],
           borderColor: theme.surface,
-          borderWidth: 3,
-          hoverOffset: 6
+          borderWidth: 4,
+          borderRadius: 6,
+          hoverOffset: 5
         }
       ]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '62%',
+      cutout: '70%',
       animation: getAnimationConfig(),
       plugins: {
         legend: { display: false },
         tooltip: {
           backgroundColor: theme.tooltipBg,
+          borderColor: theme.tooltipBorder,
+          borderWidth: 1,
           titleColor: theme.tooltipText,
           bodyColor: theme.tooltipText,
           padding: 12,
-          cornerRadius: 6,
-          bodyFont: { family: theme.fontMono, size: 12 },
+          cornerRadius: 12,
+          titleFont: { family: theme.fontSans, size: 12, weight: '600' },
+          bodyFont: { family: theme.fontSans, size: 12, weight: '500' },
           callbacks: {
             label(ctx) {
               const val = ctx.parsed;
@@ -982,29 +1027,29 @@ function renderScatterChart(events, theme) {
         {
           label: 'M 4.0 - 4.9',
           data: lightPts,
-          backgroundColor: theme.blue,
+          backgroundColor: theme.accentAlpha,
           borderColor: theme.surface,
-          borderWidth: 0.8,
-          pointRadius: 3.6,
-          pointHoverRadius: 6
+          borderWidth: 0.9,
+          pointRadius: 3.8,
+          pointHoverRadius: 6.5
         },
         {
           label: 'M 5.0 - 5.9',
           data: sigPts,
           backgroundColor: theme.amber,
           borderColor: theme.surface,
-          borderWidth: 1,
-          pointRadius: 4.8,
-          pointHoverRadius: 7
+          borderWidth: 1.1,
+          pointRadius: 5,
+          pointHoverRadius: 7.5
         },
         {
           label: 'M >= 6.0',
           data: strongPts,
-          backgroundColor: theme.accent,
+          backgroundColor: theme.red,
           borderColor: theme.surface,
-          borderWidth: 1.4,
-          pointRadius: 6.8,
-          pointHoverRadius: 9
+          borderWidth: 1.5,
+          pointRadius: 7,
+          pointHoverRadius: 9.5
         }
       ]
     },
@@ -1020,21 +1065,26 @@ function renderScatterChart(events, theme) {
             color: theme.textPrimary,
             font: { family: theme.fontSans, size: 12, weight: '600' },
             usePointStyle: true,
-            boxWidth: 10,
-            padding: 14
+            pointStyle: 'circle',
+            boxWidth: 8,
+            boxHeight: 8,
+            padding: 16
           }
         },
         tooltip: {
           backgroundColor: theme.tooltipBg,
+          borderColor: theme.tooltipBorder,
+          borderWidth: 1,
           titleColor: theme.tooltipText,
           bodyColor: theme.tooltipText,
           padding: 12,
-          cornerRadius: 6,
-          bodyFont: { family: theme.fontMono, size: 12 },
+          cornerRadius: 12,
+          titleFont: { family: theme.fontSans, size: 12, weight: '600' },
+          bodyFont: { family: theme.fontSans, size: 12, weight: '500' },
           callbacks: {
             title(items) {
               const ev = items[0].raw.meta;
-              return `M ${ev.mag.toFixed(1)} (${ev.zone})`;
+              return `M ${ev.mag.toFixed(1)} · ${ev.zone}`;
             },
             label(ctx) {
               const ev = ctx.raw.meta;
@@ -1050,10 +1100,10 @@ function renderScatterChart(events, theme) {
       scales: {
         x: {
           beginAtZero: true,
-          grid: { color: theme.borderHairline },
+          grid: { color: theme.gridColor },
           ticks: {
             color: theme.textSecondary,
-            font: { family: theme.fontMono, size: 11 }
+            font: { family: theme.fontSans, size: 11, weight: '500' }
           },
           title: {
             display: true,
@@ -1061,14 +1111,14 @@ function renderScatterChart(events, theme) {
             color: theme.textSecondary,
             font: { family: theme.fontSans, size: 12, weight: '600' }
           },
-          border: { color: theme.borderHairline }
+          border: { color: theme.axisBorder }
         },
         y: {
           suggestedMin: 3.8,
-          grid: { color: theme.borderHairline },
+          grid: { color: theme.gridColor },
           ticks: {
             color: theme.textSecondary,
-            font: { family: theme.fontMono, size: 11 },
+            font: { family: theme.fontSans, size: 11, weight: '500' },
             callback(val) {
               return `M ${Number(val).toFixed(1)}`;
             }
@@ -1132,21 +1182,21 @@ function renderCatalogTable() {
 
     const tdTime = document.createElement('td');
     tdTime.setAttribute('data-label', 'Waktu (WIB)');
-    tdTime.className = 'mono';
+    tdTime.className = 'num';
     tdTime.textContent = formatWibDateTime(ev.time);
 
     const tdMag = document.createElement('td');
     tdMag.setAttribute('data-label', 'Magnitudo');
     const magBadge = document.createElement('span');
     const cls = classifyMagnitude(ev.mag);
-    magBadge.className = 'mag-tag mono';
+    magBadge.className = 'mag-tag num';
     magBadge.setAttribute('data-level', cls.level);
     magBadge.textContent = `M ${ev.mag.toFixed(1)}`;
     tdMag.appendChild(magBadge);
 
     const tdDepth = document.createElement('td');
     tdDepth.setAttribute('data-label', 'Kedalaman');
-    tdDepth.className = 'mono';
+    tdDepth.className = 'num';
     tdDepth.textContent = `${ev.depth.toFixed(1)} km (${ev.depthCategory})`;
 
     const tdPlace = document.createElement('td');
@@ -1154,6 +1204,7 @@ function renderCatalogTable() {
     const placeStack = document.createElement('div');
     placeStack.className = 'place-stack';
     const placeMain = document.createElement('span');
+    placeMain.className = 'place-main';
     placeMain.textContent = ev.place;
     const zoneSpan = document.createElement('span');
     zoneSpan.className = 'zone-sub';
@@ -1187,7 +1238,7 @@ function renderCatalogTable() {
 }
 
 /* ==========================================================================
-   Event Wiring (Filters, Reset, Search, Sort, Theme, Mobile Navigation)
+   Event Wiring (Segmented Period, Filters, Reset, Search, Sort, Theme, Nav)
    ========================================================================== */
 
 function resetAllFilters() {
@@ -1200,7 +1251,7 @@ function resetAllFilters() {
   state.sort = 'recent';
   state.visibleRows = 15;
 
-  dom.filterDays.value = '180';
+  syncPeriodButtons(180);
   dom.filterMinMag.value = '4.0';
   dom.filterZone.value = 'all';
   dom.filterDepth.value = 'all';
@@ -1242,9 +1293,13 @@ function bindEvents() {
     }
   });
 
-  dom.filterDays.addEventListener('change', (e) => {
-    state.days = Number(e.target.value);
-    loadPeriodData(state.days);
+  dom.periodButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextDays = Number(btn.dataset.days);
+      if (nextDays === state.days) return;
+      state.days = nextDays;
+      loadPeriodData(state.days);
+    });
   });
 
   dom.filterMinMag.addEventListener('change', (e) => {

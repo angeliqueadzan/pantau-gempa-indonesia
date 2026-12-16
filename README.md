@@ -9,8 +9,8 @@ Demo: `https://[nama-kelompok].vercel.app` (ganti dengan URL hasil deployment Ve
 - Chart 2: Sebaran Zona Seismik (Horizontal Bar Chart): perbandingan jumlah gempa pada 7 zona seismik Indonesia (Bali & Nusa Tenggara, Maluku & Laut Banda, Sumatera, Papua, Sulawesi, Jawa & Selat Sunda, Kalimantan).
 - Chart 3: Klasifikasi Kedalaman Episenter (Doughnut Chart): proporsi gempa Dangkal (< 70 km), Menengah (70 - 300 km), dan Dalam (> 300 km).
 - Chart 4: Hubungan Kedalaman vs Magnitudo (Scatter Plot): sebaran korelasi kedalaman episenter (km) terhadap kekuatan magnitudo gempa yang dikelompokkan berdasarkan kelas magnitudo.
-- Fitur interaktif: tooltip detail saat hover/tap pada seluruh chart, filter dropdown (periode 30/90/180 hari, magnitudo minimum, zona seismik, kategori kedalaman), toggle seri data via klik legend, pencarian dan pengurutan katalog kejadian, serta toggle Mode Terang/Gelap.
-- Animasi: animasi entrance Chart.js, animasi count-up angka KPI saat data dimuat, dan animasi transisi CSS (`@keyframes editorialReveal`) yang menghormati preferensi `prefers-reduced-motion`.
+- Fitur interaktif: tooltip detail saat hover/tap pada seluruh chart, filter dinamis (segmented control periode 30/90/180 hari serta dropdown magnitudo minimum, zona seismik, dan kategori kedalaman), toggle seri data via klik legend, pencarian dan pengurutan katalog kejadian, serta toggle Mode Terang/Gelap bergaya iOS.
+- Animasi: animasi entrance Chart.js, animasi count-up angka KPI saat data dimuat, dan animasi transisi CSS (`@keyframes appleReveal`) yang menghormati preferensi `prefers-reduced-motion`.
 
 ## Sumber Data
 - Nama dataset: USGS Earthquake Hazards Program (FDSN Event Web Service API, format GeoJSON, wilayah koordinat Indonesia 11° LS sampai 6° LU dan 95° BT sampai 141° BT)
