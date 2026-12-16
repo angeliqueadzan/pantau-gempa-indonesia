@@ -1,69 +1,74 @@
 /* ==========================================================================
-   Pantau Gempa Indonesia - "Seismic Control Room" Design System
-   Dark-first monitoring palette: deep navy surfaces, cyan seismograph accent,
-   one shared magnitude scale (yellow -> orange -> red -> magenta) and a depth
-   scale (cyan -> blue -> violet) reused across map, charts, KPIs and catalog.
+   Pantau Gempa Indonesia - Deep Navy + Cyan Design System
+   - Brand colours: cyan (primary accent) and teal (secondary accent) only.
+   - Red / orange / yellow / purple are reserved for the magnitude scale.
+   - Depth categories use the cool brand family (cyan -> teal -> steel blue).
+   - Every token has a light and a dark value so both themes stay consistent.
    ========================================================================== */
 
 :root {
   color-scheme: light;
-  /* Light theme (daylight monitoring) */
-  --bg-page: #F3F6FA;
+  /* ---- Light theme ---- */
+  --bg-page: #F4F7FB;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #EDF2F7;
-  --bg-track: #E2E8F0;
-  --bg-hover: #DDE5EE;
-  --bg-header-glass: rgba(243, 246, 250, 0.82);
-  --bg-glow-1: rgba(8, 145, 178, 0.10);
-  --bg-glow-2: rgba(124, 58, 237, 0.06);
-  --grid-line: rgba(15, 23, 42, 0.035);
+  --bg-subtle: #EEF3F8;
+  --bg-track: #E3EAF2;
+  --bg-hover: #E6EDF5;
+  --bg-header-glass: rgba(244, 247, 251, 0.85);
+  --bg-glow-1: rgba(10, 127, 145, 0.08);
+  --bg-glow-2: rgba(15, 138, 126, 0.06);
+  --grid-line: rgba(17, 28, 45, 0.035);
 
-  --text-primary: #0F172A;
-  --text-secondary: #475569;
-  --text-muted-on-subtle: #475569;
+  --text-primary: #0E1A2B;
+  --text-secondary: #4F627A;
+  --text-muted-on-subtle: #4F627A;
 
-  --border-hairline: rgba(15, 23, 42, 0.09);
-  --border-glow: rgba(8, 145, 178, 0.35);
-  --border-control: #8492A6;
-  --border-control-subtle: #7C8BA1;
+  --border-hairline: rgba(17, 28, 45, 0.10);
+  --border-strong: rgba(17, 28, 45, 0.16);
+  --border-glow: rgba(10, 127, 145, 0.40);
+  --border-control: #8494A8;
+  --border-control-subtle: #7C8DA2;
 
-  /* Primary accent (seismograph cyan) */
-  --color-accent: #0E7490;
-  --color-accent-hover: #155E75;
-  --color-accent-link: #0E7490;
-  --color-accent-tint: #E0F5F9;
-  --color-accent-text: #0E6178;
+  /* Primary accent: cyan */
+  --color-accent: #0A7F91;
+  --color-accent-hover: #086A79;
+  --color-accent-link: #0A7287;
+  --color-accent-tint: #E3F5F8;
+  --color-accent-text: #086A79;
   --color-on-accent: #FFFFFF;
 
-  /* Status hues (banners, live pill) */
-  --color-red: #DC2626;
-  --color-red-tint: #FDECEC;
-  --color-red-text: #B91C1C;
-  --color-amber: #C2410C;
-  --color-amber-tint: #FFF1E6;
-  --color-amber-text: #9A3412;
-  --color-green: #16A34A;
-  --color-green-tint: #E8F7EE;
-  --color-green-text: #166534;
+  /* Secondary accent: teal (live status, secondary highlights) */
+  --color-teal: #0F8A7E;
+  --color-teal-tint: #E2F4F1;
+  --color-teal-text: #0B6E64;
+
+  /* Status tones (connection fallback / error banners only) */
+  --color-red: #D7263D;
+  --color-red-tint: #FCEBED;
+  --color-red-text: #B41E33;
+  --color-amber: #C2570C;
+  --color-amber-tint: #FDF0E6;
+  --color-amber-text: #96430A;
 
   /* Magnitude scale: 1 = M4.0-4.4, 2 = M4.5-4.9, 3 = M5.0-5.9, 4 = M>=6.0 */
-  --mag-1: #CA8A04;
-  --mag-2: #EA580C;
-  --mag-3: #DC2626;
-  --mag-4: #C026D3;
+  --mag-1: #866300;
+  --mag-2: #B94E08;
+  --mag-3: #D7263D;
+  --mag-4: #7C4DDB;
 
   /* Depth scale: 1 = Dangkal, 2 = Menengah, 3 = Dalam */
-  --depth-1: #0891B2;
-  --depth-2: #2563EB;
-  --depth-3: #7C3AED;
+  --depth-1: #0A8FA3;
+  --depth-2: #0F8A7E;
+  --depth-3: #4A6F9C;
 
-  --color-bar-secondary: #94A3B8;
+  --color-bar-secondary: #A7B4C4;
 
-  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-focal: 0 18px 40px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.05);
-  --shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --shadow-card: 0 1px 2px rgba(14, 26, 43, 0.05), 0 4px 14px rgba(14, 26, 43, 0.04);
+  --shadow-hover: 0 8px 24px rgba(14, 26, 43, 0.08);
+  --shadow-focal: 0 14px 36px rgba(14, 26, 43, 0.10), 0 2px 6px rgba(14, 26, 43, 0.05);
+  --shadow-thumb: 0 1px 3px rgba(14, 26, 43, 0.14), 0 0 0 1px rgba(14, 26, 43, 0.05);
 
-  --focus-ring: #0E7490;
+  --focus-ring: #0A7F91;
 
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -78,59 +83,62 @@
 
 html[data-theme="dark"] {
   color-scheme: dark;
-  /* Dark theme (control room, default) */
-  --bg-page: #05080F;
-  --bg-surface: #0B1220;
-  --bg-subtle: #121C2E;
-  --bg-track: #18243A;
-  --bg-hover: #1E2C45;
-  --bg-header-glass: rgba(5, 8, 15, 0.74);
-  --bg-glow-1: rgba(34, 211, 238, 0.10);
-  --bg-glow-2: rgba(139, 92, 246, 0.08);
-  --grid-line: rgba(148, 186, 255, 0.035);
+  /* ---- Dark theme (default): deep navy + cyan ---- */
+  --bg-page: #080D18;
+  --bg-surface: #111C2D;
+  --bg-subtle: #172438;
+  --bg-track: #1C2B42;
+  --bg-hover: #1F3049;
+  --bg-header-glass: rgba(8, 13, 24, 0.80);
+  --bg-glow-1: rgba(22, 196, 217, 0.08);
+  --bg-glow-2: rgba(45, 212, 191, 0.05);
+  --grid-line: rgba(140, 180, 220, 0.03);
 
-  --text-primary: #E6EDF7;
-  --text-secondary: #8B9BB4;
-  --text-muted-on-subtle: #A3B1C6;
+  --text-primary: #E8F0FA;
+  --text-secondary: #93A6BF;
+  --text-muted-on-subtle: #A4B5CB;
 
-  --border-hairline: rgba(148, 186, 255, 0.11);
-  --border-glow: rgba(34, 211, 238, 0.45);
-  --border-control: #5B6E8F;
-  --border-control-subtle: #6A7D9E;
+  --border-hairline: rgba(140, 180, 220, 0.12);
+  --border-strong: rgba(140, 180, 220, 0.20);
+  --border-glow: rgba(22, 196, 217, 0.42);
+  --border-control: #4E6383;
+  --border-control-subtle: #5D7292;
 
-  --color-accent: #22D3EE;
-  --color-accent-hover: #67E8F9;
-  --color-accent-link: #67E8F9;
-  --color-accent-tint: rgba(34, 211, 238, 0.12);
-  --color-accent-text: #A5F3FC;
-  --color-on-accent: #04121A;
+  --color-accent: #16C4D9;
+  --color-accent-hover: #4FD6E6;
+  --color-accent-link: #5AD8E8;
+  --color-accent-tint: rgba(22, 196, 217, 0.12);
+  --color-accent-text: #8FE6F1;
+  --color-on-accent: #061420;
 
-  --color-red: #F87171;
-  --color-red-tint: rgba(248, 113, 113, 0.14);
-  --color-red-text: #FCA5A5;
-  --color-amber: #FB923C;
-  --color-amber-tint: rgba(251, 146, 60, 0.14);
-  --color-amber-text: #FDBA74;
-  --color-green: #4ADE80;
-  --color-green-tint: rgba(74, 222, 128, 0.12);
-  --color-green-text: #86EFAC;
+  --color-teal: #2DD4BF;
+  --color-teal-tint: rgba(45, 212, 191, 0.12);
+  --color-teal-text: #7EE8D9;
 
-  --mag-1: #FACC15;
-  --mag-2: #FB923C;
-  --mag-3: #F43F5E;
-  --mag-4: #E879F9;
+  --color-red: #F4566B;
+  --color-red-tint: rgba(244, 86, 107, 0.14);
+  --color-red-text: #FF98A6;
+  --color-amber: #F59E4C;
+  --color-amber-tint: rgba(245, 158, 76, 0.13);
+  --color-amber-text: #FFC48F;
 
-  --depth-1: #22D3EE;
-  --depth-2: #3B82F6;
-  --depth-3: #A78BFA;
+  --mag-1: #F5C842;
+  --mag-2: #F59E4C;
+  --mag-3: #F4566B;
+  --mag-4: #B08CFF;
 
-  --color-bar-secondary: #3B4D6B;
+  --depth-1: #16C4D9;
+  --depth-2: #2DD4BF;
+  --depth-3: #5B86C4;
 
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 10px 30px rgba(0, 0, 0, 0.35);
-  --shadow-focal: 0 20px 50px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(34, 211, 238, 0.12);
-  --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --color-bar-secondary: #2E425F;
 
-  --focus-ring: #67E8F9;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.025) inset, 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.36);
+  --shadow-focal: 0 18px 44px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(22, 196, 217, 0.10);
+  --shadow-thumb: 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.10);
+
+  --focus-ring: #5AD8E8;
 }
 
 /* Base reset */
@@ -287,8 +295,8 @@ input[type="reset"] {
 }
 
 .status-pill[data-state="live"] {
-  background-color: var(--color-green-tint);
-  color: var(--color-green-text);
+  background-color: var(--color-teal-tint);
+  color: var(--color-teal-text);
 }
 
 .status-pill[data-state="fallback"] {
@@ -375,6 +383,7 @@ input[type="reset"] {
 
 .btn-utility:hover {
   background-color: var(--bg-subtle);
+  border-color: var(--border-glow);
 }
 
 .btn-utility:active {
@@ -458,7 +467,7 @@ html[data-theme="dark"] .icon-moon {
   line-height: 1.05;
   letter-spacing: -0.035em;
   color: var(--text-primary);
-  background: linear-gradient(100deg, var(--text-primary) 35%, var(--color-accent) 75%, var(--depth-3));
+  background: linear-gradient(100deg, var(--text-primary) 35%, var(--color-accent) 72%, var(--color-teal));
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
@@ -535,9 +544,9 @@ html[data-theme="dark"] .icon-moon {
 
 .mag-tag[data-mag] {
   font-family: var(--font-mono);
-  background-color: color-mix(in srgb, var(--mag-color) 16%, transparent);
+  background-color: color-mix(in srgb, var(--mag-color) 13%, transparent);
   color: var(--mag-color);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mag-color) 35%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mag-color) 28%, transparent);
 }
 
 [data-mag="1"] { --mag-color: var(--mag-1); }
@@ -563,7 +572,7 @@ html[data-theme="dark"] .icon-moon {
   line-height: 1.02;
   letter-spacing: -0.04em;
   color: var(--focal-color);
-  text-shadow: 0 0 28px color-mix(in srgb, var(--focal-color) 45%, transparent);
+  text-shadow: 0 0 24px color-mix(in srgb, var(--focal-color) 30%, transparent);
 }
 
 .focal-depth {
@@ -663,14 +672,10 @@ html[data-theme="dark"] .icon-moon {
   color: var(--color-accent-text);
 }
 
-.kpi-icon-red {
-  background-color: var(--color-red-tint);
-  color: var(--color-red-text);
-}
-
+.kpi-icon-red,
 .kpi-icon-amber {
-  background-color: var(--color-amber-tint);
-  color: var(--color-amber-text);
+  background-color: var(--color-accent-tint);
+  color: var(--color-accent-text);
 }
 
 .kpi-value {
@@ -763,9 +768,9 @@ html[data-theme="dark"] .icon-moon {
 }
 
 html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
-  background-color: #22324D;
-  color: #FFFFFF;
-  box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
+  background-color: var(--bg-hover);
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--border-glow);
 }
 
 /* iOS Filled Select & Search Input */
@@ -831,7 +836,7 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
 .btn-primary:hover {
   background-color: var(--color-accent-hover);
   border-color: var(--color-accent-hover);
-  box-shadow: 0 0 22px color-mix(in srgb, var(--color-accent) 40%, transparent);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-accent) 28%, transparent);
 }
 
 .btn-secondary {
@@ -842,6 +847,7 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
 
 .btn-secondary:hover {
   background-color: var(--bg-subtle);
+  border-color: var(--border-glow);
 }
 
 .btn-primary:active,
@@ -942,7 +948,7 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
 .catalog-panel:hover,
 .kpi-card:hover {
   border-color: var(--border-glow);
-  box-shadow: var(--shadow-card), 0 0 0 1px var(--border-glow), 0 0 32px color-mix(in srgb, var(--color-accent) 10%, transparent);
+  box-shadow: var(--shadow-hover);
 }
 
 .viz-header {
@@ -1070,7 +1076,7 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
 
 .swatch[data-depth] {
   background-color: var(--depth-color);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--depth-color) 60%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--depth-color) 40%, transparent);
 }
 
 /* Magnitude Distribution Bars (iOS Progress Style) */
@@ -1120,7 +1126,7 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
   width: 0;
   border-radius: var(--radius-pill);
   background: linear-gradient(90deg, color-mix(in srgb, var(--mag-color) 55%, transparent), var(--mag-color));
-  box-shadow: 0 0 12px color-mix(in srgb, var(--mag-color) 50%, transparent);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--mag-color) 35%, transparent);
   transition: width 1100ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1385,8 +1391,8 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background-color: var(--color-green);
-  box-shadow: 0 0 10px var(--color-green);
+  background-color: var(--color-teal);
+  box-shadow: 0 0 10px var(--color-teal);
   flex-shrink: 0;
 }
 
@@ -1395,7 +1401,7 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 2px solid var(--color-green);
+  border: 2px solid var(--color-teal);
   animation: pingRing 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
@@ -1472,8 +1478,8 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background-color: var(--mag-3);
-  box-shadow: 0 0 8px var(--mag-3);
+  background-color: var(--color-accent);
+  box-shadow: 0 0 8px var(--color-accent);
 }
 
 .kpi-spark {
@@ -1497,8 +1503,6 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
   opacity: 0.14;
 }
 
-#spark-significant { --spark-color: var(--mag-3); }
-#spark-depth { --spark-color: var(--depth-3); }
 
 /* ==========================================================================
    Epicenter Map (Leaflet)
@@ -1622,7 +1626,7 @@ html[data-theme="dark"] .seg-btn[aria-pressed="true"] {
   font-family: var(--font-sans);
   font-size: 0.8rem;
   line-height: 1.45;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-hover);
 }
 
 .leaflet-tooltip.quake-tooltip::before {
