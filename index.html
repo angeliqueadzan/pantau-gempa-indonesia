@@ -522,24 +522,35 @@
 
         <div class="source-card">
           <h3>Sumber Data Resmi</h3>
-          <ul class="source-list">
-            <li>
-              API Endpoint:
-              <a href="https://earthquake.usgs.gov/fdsnws/event/1/" target="_blank" rel="noopener noreferrer">earthquake.usgs.gov/fdsnws/event/1/</a>
-            </li>
-            <li>
-              Peta Interaktif USGS:
-              <a href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener noreferrer">earthquake.usgs.gov/earthquakes/map/</a>
-            </li>
-            <li>
-              Query Aktif:
-              <code id="active-query-url" class="code-url">Memuat parameter query...</code>
-            </li>
-          </ul>
+          <dl class="source-meta">
+            <div class="source-row">
+              <dt>API Endpoint</dt>
+              <dd><a href="https://earthquake.usgs.gov/fdsnws/event/1/" target="_blank" rel="noopener noreferrer">earthquake.usgs.gov/fdsnws/event/1/ <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h7v7M13 3 6.5 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd>
+            </div>
+            <div class="source-row">
+              <dt>Peta Interaktif USGS</dt>
+              <dd><a href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener noreferrer">earthquake.usgs.gov/earthquakes/map/ <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h7v7M13 3 6.5 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a></dd>
+            </div>
+            <div class="source-row">
+              <dt>Query Aktif</dt>
+              <dd><code id="active-query-url" class="code-url">Memuat parameter query...</code></dd>
+            </div>
+          </dl>
+
           <h3>Penyaringan Wilayah &amp; Kedalaman</h3>
-          <p>
-            Data diambil pada kotak koordinat Indonesia (<code>minlatitude=-11</code>, <code>maxlatitude=6</code>, <code>minlongitude=95</code>, <code>maxlongitude=141</code>), lalu disaring berdasarkan wilayah Indonesia dan perairan Nusantara agar gempa negara tetangga tidak ikut terhitung. Klasifikasi kedalaman mengikuti standar USGS: Dangkal (&lt; 70 km), Menengah (70 sampai 300 km), dan Dalam (&gt; 300 km).
-          </p>
+          <p>Data diambil pada kotak koordinat Indonesia berikut, lalu disaring berdasarkan wilayah Indonesia dan perairan Nusantara agar gempa negara tetangga tidak ikut terhitung.</p>
+          <ul class="bbox-grid" aria-label="Batas kotak koordinat">
+            <li><code>minlatitude</code><strong class="num">-11</strong></li>
+            <li><code>maxlatitude</code><strong class="num">6</strong></li>
+            <li><code>minlongitude</code><strong class="num">95</strong></li>
+            <li><code>maxlongitude</code><strong class="num">141</strong></li>
+          </ul>
+          <p>Klasifikasi kedalaman mengikuti standar USGS:</p>
+          <ul class="depth-chips" aria-label="Klasifikasi kedalaman">
+            <li><span class="swatch" data-depth="1" aria-hidden="true"></span>Dangkal <span>&lt; 70 km</span></li>
+            <li><span class="swatch" data-depth="2" aria-hidden="true"></span>Menengah <span>70 sampai 300 km</span></li>
+            <li><span class="swatch" data-depth="3" aria-hidden="true"></span>Dalam <span>&gt; 300 km</span></li>
+          </ul>
         </div>
 
       </div>

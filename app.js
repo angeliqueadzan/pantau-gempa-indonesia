@@ -526,10 +526,20 @@ function syncPeriodButtons(days) {
   });
 }
 
+// Shows the query URL with optional line breaks after ? and & only, so it wraps
+// between parameters instead of mid-word (copying the text still gives the exact URL)
+function setQueryUrlText(url) {
+  dom.activeQueryUrl.textContent = '';
+  url.split(/(?<=[?&])/).forEach((part, i) => {
+    if (i > 0) dom.activeQueryUrl.appendChild(document.createElement('wbr'));
+    dom.activeQueryUrl.appendChild(document.createTextNode(part));
+  });
+}
+
 async function loadPeriodData(days, forceRefresh = false) {
   const queryUrl = buildUsgsUrl(days);
   state.activeQueryUrl = queryUrl;
-  dom.activeQueryUrl.textContent = queryUrl;
+  setQueryUrlText(queryUrl);
   syncPeriodButtons(days);
 
   if (!forceRefresh && rawCache.has(days)) {
