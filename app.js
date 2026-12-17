@@ -657,6 +657,7 @@ function applyFiltersAndRender() {
   renderRadar(state.rawEvents);
   renderSummaryAndSpotlight(filtered);
   renderSparklines(filtered);
+  renderMagnitudeBreakdown(filtered);
 
   if (filtered.length === 0) {
     dom.dashboardVisuals.hidden = true;
@@ -675,7 +676,6 @@ function applyFiltersAndRender() {
   dom.dashboardVisuals.hidden = false;
   if (mapState.map) mapState.map.invalidateSize();
 
-  renderMagnitudeBreakdown(filtered);
   if (typeof Chart !== 'undefined') {
     renderCharts(filtered);
   }
@@ -1070,19 +1070,22 @@ function renderSummaryAndSpotlight(events) {
 }
 
 function renderMagnitudeBreakdown(events) {
-  const buckets = { m40: 0, m45: 0, m50: 0, m60: 0 };
+  const buckets = { m40: [], m45: [], m50: [], m60: [] };
   for (const ev of events) {
-    if (ev.mag >= 6.0) buckets.m60++;
-    else if (ev.mag >= 5.0) buckets.m50++;
-    else if (ev.mag >= 4.5) buckets.m45++;
-    else buckets.m40++;
+    if (ev.mag >= 6.0) buckets.m60.push(ev);
+    else if (ev.mag >= 5.0) buckets.m50.push(ev);
+    else if (ev.mag >= 4.5) buckets.m45.push(ev);
+    else buckets.m40.push(ev);
   }
 
   const total = events.length || 1;
-  const setBar = (countEl, fillEl, value) => {
+  const setBar = (countEl, fillEl, group) => {
+    const value = group.length;
     const pct = (value / total) * 100;
     countEl.textContent = `${value.toLocaleString('id-ID')} (${pct.toFixed(1)}%)`;
     fillEl.style.width = `${Math.max(value > 0 ? 3 : 0, pct).toFixed(1)}%`;
+    const tile = countEl.closest('.mag-tile');
+    tile.querySelector('.tile-description-summary').textContent = `${value.toLocaleString('id-ID')} dari total ${events.length.toLocaleString('id-ID')} gempa (${pct.toLocaleString('id-ID', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%).`;
   };
 
   setBar(dom.magCount40, dom.magFill40, buckets.m40);
@@ -1983,6 +1986,15 @@ function setMobileNavOpen(open) {
 }
 
 function bindEvents() {
+  document.querySelectorAll('.mag-tile').forEach((tile) => {
+    tile.addEventListener('pointerup', (event) => {
+      if (event.pointerType !== 'mouse') tile.focus({ preventScroll: true });
+    });
+    tile.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') tile.blur();
+    });
+  });
+
   dom.themeToggle.addEventListener('click', () => {
     const current = dom.html.getAttribute('data-theme');
     applyTheme(current === 'dark' ? 'light' : 'dark');

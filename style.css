@@ -1242,11 +1242,69 @@ html[data-theme="dark"] .icon-moon {
 }
 
 .mag-tile {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   padding: 1.1rem 1.1rem 1rem;
   border-radius: 20px;
+  transition: scale 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
+}
+
+.mag-tile:focus,
+.mag-tile:hover {
+  z-index: 2;
+  animation-play-state: paused !important;
+  border-color: color-mix(in srgb, var(--mag-color) 65%, transparent);
+}
+
+.tile-description {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 250ms ease, opacity 250ms ease, visibility 250ms ease;
+}
+
+.tile-description-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tile-description p {
+  margin: 0;
+  padding-top: 0.65rem;
+  font-size: 0.76rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.tile-description p:first-child {
+  margin-top: 0.6rem;
+  border-top: 1px solid var(--glass-border);
+  color: var(--text-primary);
+}
+
+.mag-tile:focus .tile-description {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .mag-tile:hover .tile-description {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    visibility: visible;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mag-tile:focus { scale: 1.03; }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .mag-tile:hover { scale: 1.06; }
 }
 
 .mag-tile:nth-child(2) { grid-column: 1; grid-row: 1 / span 2; }
@@ -2483,6 +2541,11 @@ html[data-theme="dark"] .band-dark .seg-btn[aria-pressed="true"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .mag-tile {
+    scale: none !important;
+    animation: none !important;
+  }
+
   html {
     scroll-behavior: auto;
   }
