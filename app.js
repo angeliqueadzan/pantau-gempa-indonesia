@@ -25,6 +25,17 @@ const ZONE_ORDER = [
   'Kalimantan'
 ];
 
+// Warna tetap per zona, jadi tidak berubah walaupun urutan batang atau datanya berubah
+const ZONE_COLORS = {
+  'Bali & Nusa Tenggara': '#338ced', // biru
+  'Maluku & Laut Banda': '#e76624', // oranye
+  'Sumatera': '#00a888', // toska
+  'Papua': '#d28e05', // kuning
+  'Sulawesi': '#e24d8b', // merah muda
+  'Jawa & Selat Sunda': '#0aac23', // hijau
+  'Kalimantan': '#9887ef' // ungu
+};
+
 // Verified real USGS snapshot (captured 15 Dec 2026 UTC) used ONLY if live USGS fetch fails.
 // Format: [id, mag, depthKm, lat, lon, timeMsUtc, place]
 const USGS_SNAPSHOT_DATE_LABEL = '15 Des 2026';
@@ -1356,9 +1367,8 @@ function renderZoneBarChart(events, theme) {
         {
           label: 'Jumlah Gempa',
           data: sorted.map(([, count]) => count),
-          // Bar opacity scales with count so the busiest zones glow brightest
-          backgroundColor: sorted.map(([, count]) => hexToRgba(theme.accent, 0.25 + 0.75 * (count / Math.max(topZone[1], 1)))),
-          hoverBackgroundColor: theme.accent,
+          backgroundColor: sorted.map(([zone]) => ZONE_COLORS[zone] || theme.accent),
+          hoverBackgroundColor: sorted.map(([zone]) => ZONE_COLORS[zone] || theme.accent),
           borderRadius: 8,
           borderSkipped: false,
           barPercentage: 0.66

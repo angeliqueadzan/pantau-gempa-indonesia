@@ -3,7 +3,7 @@
    - Page alternates dark bands and light "paper" bands joined by SVG waves.
    - Brand palette: #131313, #3C3C3C, #646464, #B5B5B5, #F3F3F3.
    - Red / orange / yellow / purple are reserved for the magnitude scale.
-   - Depth categories use the brand family (light -> deep).
+   - Depth categories use one red ramp (shallow = strongest).
    - Light tokens are shared by light mode AND by light bands in dark mode,
      so every component inside a light band automatically renders correctly.
    ========================================================================== */
@@ -63,10 +63,10 @@ html[data-theme="dark"] .band-light {
   --mag-3: #D7263D;
   --mag-4: #7C4DDB;
 
-  /* Depth scale: 1 = Dangkal, 2 = Menengah, 3 = Dalam (light -> deep) */
-  --depth-1: #B5B5B5;
-  --depth-2: #646464;
-  --depth-3: #131313;
+  /* Depth scale: 1 = Dangkal, 2 = Menengah, 3 = Dalam (strong -> pale red) */
+  --depth-1: #C03033;
+  --depth-2: #DE6C69;
+  --depth-3: #EC9D98;
 
   --shadow-card: 0 1px 2px rgba(19, 19, 19, 0.05), 0 6px 20px rgba(19, 19, 19, 0.05);
   --shadow-hover: 0 10px 28px rgba(19, 19, 19, 0.10);
@@ -139,9 +139,9 @@ html[data-theme="dark"] {
   --mag-3: #F4566B;
   --mag-4: #B08CFF;
 
-  --depth-1: #F3F3F3;
-  --depth-2: #B5B5B5;
-  --depth-3: #646464;
+  --depth-1: #C03033;
+  --depth-2: #DE6C69;
+  --depth-3: #EC9D98;
 
   --shadow-card: 0 1px 0 rgba(243, 243, 243, 0.03) inset, 0 10px 30px rgba(0, 0, 0, 0.30);
   --shadow-hover: 0 14px 36px rgba(0, 0, 0, 0.40);
