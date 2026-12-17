@@ -32,6 +32,7 @@ npx serve .
 ## Teknologi
 - Chart.js 4.4.7 via jsDelivr CDN (visualisasi data interaktif)
 - Leaflet 1.9.4 via unpkg CDN (peta episenter) dengan peta dasar Esri Gray Canvas
+- Siluet Indonesia pada radar: SVG lokal dari [Natural Earth Admin 0 Countries 1:50m](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_50m_admin_0_countries.geojson) (public domain), diselaraskan dengan koordinat titik gempa.
 - HTML5 + CSS3 + Vanilla JavaScript (frontend static responsif)
 - USGS FDSN Event Web Service API (sumber data gempa real-time)
 - Vercel (deployment publik)

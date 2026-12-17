@@ -1088,6 +1088,17 @@ html[data-theme="dark"] .icon-moon {
   filter: blur(30px);
 }
 
+/* Match renderRadar's longitude/latitude area: x = 8..92%, y = 22..63%. */
+.radar-map {
+  position: absolute;
+  left: 8%;
+  top: 22%;
+  width: 84%;
+  height: 41%;
+  pointer-events: none;
+  user-select: none;
+}
+
 /* Rings stay perfect circles centred in the rectangular screen */
 .radar-rings span {
   position: absolute;
