@@ -39,7 +39,7 @@ npx serve .
 
 ## Anggota
 - [Nama Anggota 1] ([NIM 1])
-- [Nama Anggota 2] ([NIM 2])
+- Danish Felicitia (103012300246)
 - [Nama Anggota 3] ([NIM 3])
 - [Nama Anggota 4] ([NIM 4])
 - [Nama Anggota 5] ([NIM 5])
