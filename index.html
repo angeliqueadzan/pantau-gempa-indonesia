@@ -44,6 +44,14 @@
           <a href="#sumber">Sumber</a>
         </nav>
 
+        <a href="./peta.html" class="btn-utility btn-utility-live" id="btn-nav-live-map">
+          <svg class="icon-svg" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M3.5 5.5 7.8 3.8l4.4 1.9 4.3-1.9v10.7l-4.3 1.9-4.4-1.9-4.3 1.7V5.5Z" stroke-linejoin="round"/>
+            <path d="M7.8 3.8v10.7M12.2 5.7v10.7" stroke-linecap="round"/>
+          </svg>
+          <span>Peta Live</span>
+        </a>
+
         <button type="button" class="btn-utility" id="theme-toggle" aria-pressed="true" aria-label="Ubah ke mode terang">
           <svg class="icon-svg icon-moon" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
             <path d="M16.5 11.8A6.8 6.8 0 0 1 8.2 3.5a6.8 6.8 0 1 0 8.3 8.3Z" stroke-linejoin="round"/>
@@ -62,6 +70,7 @@
     </div>
 
     <nav class="mobile-nav-drawer" id="mobile-nav-drawer" aria-label="Navigasi seluler" hidden>
+      <a href="./peta.html" class="mobile-nav-cta">Buka Peta Live (Layar Penuh)</a>
       <a href="#ringkasan">Ringkasan Data</a>
       <a href="#peta">Peta Episenter</a>
       <a href="#tren">Tren Waktu</a>
@@ -94,10 +103,11 @@
           </div>
 
           <div class="hero-cta">
-            <a href="#peta" class="btn-pill btn-pill-outline">
-              Jelajahi Peta
+            <a href="./peta.html" class="btn-pill btn-pill-cta" id="btn-hero-live-map">
+              Buka Peta Live
               <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             </a>
+            <a href="#peta" class="btn-pill btn-pill-outline">Ringkasan di Halaman</a>
             <a href="#katalog" class="btn-pill btn-pill-ghost">Lihat Katalog</a>
           </div>
 
@@ -337,10 +347,16 @@
               <p class="kicker">Peta Episenter · Leaflet</p>
               <h2 class="display" id="heading-peta">Di mana bumi <em>bergetar?</em></h2>
             </div>
-            <button type="button" class="btn-pill btn-pill-outline btn-replay" id="btn-map-replay">
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 2.8v10.4L13 8 4 2.8Z"/></svg>
-              <span id="btn-map-replay-label">Putar Ulang Kronologi</span>
-            </button>
+            <div class="section-actions">
+              <button type="button" class="btn-pill btn-pill-outline btn-replay" id="btn-map-replay">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 2.8v10.4L13 8 4 2.8Z"/></svg>
+                <span id="btn-map-replay-label">Putar Ulang Kronologi</span>
+              </button>
+              <a href="./peta.html" class="btn-pill btn-pill-cta" id="btn-section-live-map">
+                Buka Layar Penuh
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h7v7M13 3 6.5 9.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </a>
+            </div>
           </div>
           <article class="viz-panel map-panel">
             <div class="map-stage">

@@ -1492,7 +1492,8 @@ function renderTimelineChart(events, theme, options = {}) {
             font: { family: theme.fontMono, size: 11, weight: '500' },
             maxRotation: 0,
             autoSkip: true,
-            maxTicksLimit: 9
+            autoSkipPadding: 14,
+            maxTicksLimit: window.innerWidth <= 680 ? 5 : 9
           },
           border: { color: theme.axisBorder }
         },
@@ -1717,6 +1718,7 @@ function renderScatterChart(events, theme, options = {}) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      layout: { padding: { top: 8 } },
       animation: silent ? false : getStaggerAnimation(Math.max(0.6, 1000 / Math.max(events.length, 1)), 1100),
       plugins: {
         legend: {
@@ -1727,9 +1729,9 @@ function renderScatterChart(events, theme, options = {}) {
             font: { family: theme.fontSans, size: 12, weight: '600' },
             usePointStyle: true,
             pointStyle: 'circle',
-            boxWidth: 8,
-            boxHeight: 8,
-            padding: 16
+            boxWidth: 7,
+            boxHeight: 7,
+            padding: window.innerWidth <= 680 ? 10 : 16
           }
         },
         tooltip: {
@@ -1776,6 +1778,7 @@ function renderScatterChart(events, theme, options = {}) {
         },
         y: {
           suggestedMin: 3.8,
+          suggestedMax: 8.4,
           grid: { color: theme.gridColor },
           ticks: {
             color: theme.textSecondary,
