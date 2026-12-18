@@ -8,7 +8,7 @@
   <meta name="description" content="Dashboard visualisasi data gempa bumi real-time di wilayah Indonesia bersumber dari USGS Earthquake API.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
@@ -157,12 +157,13 @@
     <section class="band band-light about-section" id="ringkasan" aria-labelledby="heading-ringkasan">
       <svg class="wave wave-top" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120V70C180 10 360 0 560 40s420 90 620 40 220-70 260-60V120Z"/></svg>
       <div class="container about-grid">
-        <div class="radar" aria-label="Radar posisi 40 gempa terakhir di wilayah Indonesia" role="img" id="radar">
+        <div class="radar" aria-label="Radar posisi 40 gempa terakhir di wilayah Indonesia" role="region" id="radar">
           <img class="radar-map" src="assets/indonesia-outline.svg" alt="" aria-hidden="true" width="460" height="170">
           <div class="radar-rings" aria-hidden="true"><span></span><span></span><span></span></div>
           <div class="radar-sweep" aria-hidden="true"></div>
-          <div class="radar-dots" id="radar-dots" aria-hidden="true"></div>
-          <p class="radar-label">40 gempa terakhir<br><span>posisi relatif episenter</span></p>
+          <div class="radar-dots" id="radar-dots"></div>
+          <div class="radar-tooltip" id="radar-tooltip" role="tooltip" hidden></div>
+          <p class="radar-label" id="radar-label"><strong id="radar-label-count">40 gempa terakhir</strong><br><span id="radar-label-sub">posisi relatif episenter</span></p>
         </div>
 
         <div class="about-copy">

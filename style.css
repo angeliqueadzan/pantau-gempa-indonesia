@@ -77,9 +77,9 @@ html[data-theme="dark"] .band-light {
 }
 
 :root {
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --radius-panel: 22px;
   --radius-control: 12px;
@@ -313,9 +313,10 @@ a[href], button, select, label[for], [role="button"] {
   margin: 0;
   font-family: var(--font-serif);
   font-weight: 400;
+  font-optical-sizing: auto;
   font-size: clamp(2.2rem, 4.4vw, 3.5rem);
-  line-height: 1.06;
-  letter-spacing: -0.01em;
+  line-height: 1.12;
+  letter-spacing: -0.018em;
   color: var(--text-primary);
 }
 
@@ -324,6 +325,7 @@ a[href], button, select, label[for], [role="button"] {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
+  font-optical-sizing: auto;
   color: var(--color-accent);
 }
 
@@ -708,15 +710,15 @@ html[data-theme="dark"] .icon-moon {
 
 .hero-copy h1 {
   margin: 0 0 1.2rem;
-  font-size: clamp(2.6rem, 5.4vw, 4.4rem);
+  font-size: clamp(2.5rem, 5.1vw, 4.2rem);
   font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
+  line-height: 1.1;
+  letter-spacing: -0.028em;
 }
 
 .hero-copy h1 .serif-em {
-  font-size: 1.08em;
-  letter-spacing: -0.01em;
+  font-size: 1.03em;
+  letter-spacing: -0.015em;
 }
 
 .hero-summary {
@@ -741,6 +743,15 @@ html[data-theme="dark"] .icon-moon {
   gap: 0.3rem 0.55rem;
   font-size: 0.84rem;
   color: var(--text-secondary);
+}
+
+.hero-meta-row time,
+.latest-ago,
+.focal-depth,
+.focal-meta .num,
+.depth-row dd.num,
+.mag-bar-val {
+  font-family: var(--font-mono);
 }
 
 .hero-meta-row time {
@@ -1134,12 +1145,53 @@ html[data-theme="dark"] .icon-moon {
 
 .radar-dot {
   position: absolute;
+  padding: 0;
+  border: 0;
   width: var(--size, 8px);
   height: var(--size, 8px);
   border-radius: 50%;
   background-color: var(--mag-color);
   box-shadow: 0 0 10px var(--mag-color);
   translate: -50% -50%;
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.radar-dot:hover,
+.radar-dot:focus-visible {
+  z-index: 4;
+  transform: scale(1.45);
+  box-shadow: 0 0 0 3px rgba(243, 243, 243, 0.35), 0 0 14px var(--mag-color);
+}
+
+.radar-tooltip {
+  position: absolute;
+  left: 50%;
+  top: 7%;
+  z-index: 6;
+  max-width: 88%;
+  padding: 0.42rem 0.72rem;
+  border: 1px solid rgba(243, 243, 243, 0.22);
+  border-radius: 10px;
+  background-color: rgba(19, 19, 19, 0.92);
+  color: #F3F3F3;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  text-align: center;
+  translate: -50% 0;
+  pointer-events: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.radar-tooltip strong {
+  font-family: var(--font-mono);
+}
+
+.radar-tooltip .radar-tt-sub {
+  display: block;
+  color: #B5B5B5;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
 }
 
 .radar-label {
@@ -1154,6 +1206,11 @@ html[data-theme="dark"] .icon-moon {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #F3F3F3;
+  pointer-events: none;
+}
+
+.radar-label strong {
+  font-weight: 600;
 }
 
 .radar-label span {
@@ -1727,6 +1784,19 @@ html[data-theme="dark"] .band-dark .seg-btn[aria-pressed="true"] {
 .legend-dot[data-mag="3"] { width: 11px; height: 11px; }
 .legend-dot[data-mag="4"] { width: 13px; height: 13px; }
 
+.quake-map.leaflet-container {
+  font-family: var(--font-sans);
+}
+
+.quake-map .leaflet-popup-content {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+}
+
+.quake-map .leaflet-popup-content strong {
+  font-family: var(--font-mono);
+}
+
 .quake-map .leaflet-control-zoom a {
   background-color: var(--bg-surface);
   color: var(--text-primary);
@@ -2122,6 +2192,11 @@ html[data-theme="dark"] .band-dark .seg-btn[aria-pressed="true"] {
   text-align: left;
   border-bottom: 1px solid var(--border-hairline);
   vertical-align: middle;
+}
+
+.quake-table td.num {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
 }
 
 .quake-table th {

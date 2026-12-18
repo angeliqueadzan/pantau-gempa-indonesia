@@ -123,6 +123,16 @@ const state = {
 };
 
 const rawCache = new Map();
+const AUTO_POLL_INTERVAL_MS = 60000;
+const RELATIVE_TIME_INTERVAL_MS = 30000;
+const CACHE_TTL_MS = 60000;
+
+let activeFetchController = null;
+let isFetchingLive = false;
+let lastSuccessfulFetchMs = 0;
+let activeRadarEvent = null;
+let lastSeismoMeta = null;
+
 const charts = {
   timeline: null,
   zones: null,
@@ -246,7 +256,11 @@ function cacheDom() {
 
   dom.siteHeader = document.getElementById('site-header');
   dom.heroChipText = document.getElementById('hero-chip-text');
+  dom.radar = document.getElementById('radar');
   dom.radarDots = document.getElementById('radar-dots');
+  dom.radarTooltip = document.getElementById('radar-tooltip');
+  dom.radarLabelCount = document.getElementById('radar-label-count');
+  dom.radarLabelSub = document.getElementById('radar-label-sub');
   dom.strongTimeline = document.getElementById('strong-timeline');
   dom.carousel = document.getElementById('quake-carousel');
   dom.carouselTrack = document.getElementById('carousel-track');
@@ -311,18 +325,20 @@ function classifyMagnitude(mag) {
   return { label: 'Ringan / Sedang', level: 'light' };
 }
 
-function formatWibDateTime(ms) {
+function formatWibDateTime(ms, includeSeconds = false) {
   try {
-    return new Intl.DateTimeFormat('id-ID', {
+    const opts = {
       timeZone: 'Asia/Jakarta',
       day: '2-digit',
       month: 'short',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit'
-    }).format(new Date(ms)) + ' WIB';
+    };
+    if (includeSeconds) opts.second = '2-digit';
+    return new Intl.DateTimeFormat('id-ID', opts).format(new Date(ms)) + ' WIB';
   } catch {
-    return new Date(ms).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+    return new Date(ms).toISOString().slice(0, includeSeconds ? 19 : 16).replace('T', ' ') + ' UTC';
   }
 }
 
@@ -342,15 +358,19 @@ function formatIsoDateUtc(dateObj) {
   return dateObj.toISOString().slice(0, 10);
 }
 
+function formatIsoDateTimeUtc(dateObj) {
+  return dateObj.toISOString().slice(0, 19);
+}
+
 function prefersReducedMotion() {
   return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-function animateNumber(element, key, targetValue, formatter) {
+function animateNumber(element, key, targetValue, formatter, instant = false) {
   const startValue = kpiCurrentValues[key] || 0;
   kpiCurrentValues[key] = targetValue;
 
-  if (prefersReducedMotion()) {
+  if (instant || prefersReducedMotion() || startValue === targetValue) {
     element.textContent = formatter(targetValue);
     return;
   }
@@ -442,7 +462,7 @@ function buildUsgsUrl(days) {
   const params = new URLSearchParams({
     format: 'geojson',
     starttime: formatIsoDateUtc(start),
-    endtime: formatIsoDateUtc(new Date(end.getTime() + 86400000)),
+    endtime: formatIsoDateTimeUtc(end),
     minlatitude: String(BBOX.minlatitude),
     maxlatitude: String(BBOX.maxlatitude),
     minlongitude: String(BBOX.minlongitude),
@@ -547,48 +567,61 @@ function setQueryUrlText(url) {
   });
 }
 
-async function loadPeriodData(days, forceRefresh = false) {
-  const queryUrl = buildUsgsUrl(days);
-  state.activeQueryUrl = queryUrl;
-  setQueryUrlText(queryUrl);
-  syncPeriodButtons(days);
+async function loadPeriodData(days, options = {}) {
+  const opts = typeof options === 'boolean' ? { forceRefresh: options, silent: false } : options;
+  const forceRefresh = Boolean(opts.forceRefresh);
+  const silent = Boolean(opts.silent);
 
-  if (!forceRefresh && rawCache.has(days)) {
-    const cached = rawCache.get(days);
+  if (silent && isFetchingLive) return;
+
+  const queryUrl = buildUsgsUrl(days);
+  const cached = rawCache.get(days);
+  const isCacheFresh = cached && !cached.isFallback && (Date.now() - cached.fetchedAt) < CACHE_TTL_MS;
+
+  if (!forceRefresh && isCacheFresh) {
+    state.activeQueryUrl = cached.queryUrl || queryUrl;
+    setQueryUrlText(state.activeQueryUrl);
+    syncPeriodButtons(days);
     state.rawEvents = cached.events;
-    state.isFallback = cached.isFallback;
+    state.isFallback = false;
     state.lastUpdated = cached.fetchedAt;
-    if (state.isFallback) {
-      setConnectionStatus('fallback', 'Snapshot USGS');
-      showStateBanner(
-        'warning',
-        'Koneksi live USGS tidak tersedia',
-        `Menampilkan data cadangan nyata dari arsip USGS (${USGS_SNAPSHOT_DATE_LABEL}). Klik tombol di samping untuk mencoba muat ulang data live.`,
-        true
-      );
-    } else {
-      setConnectionStatus('live', 'Live USGS');
-      hideStateBanner();
-    }
-    applyFiltersAndRender();
+    setConnectionStatus('live', 'Live USGS');
+    hideStateBanner();
+    applyFiltersAndRender({ preserveView: false });
     return;
   }
 
-  dom.btnRefreshLive.disabled = true;
-  setConnectionStatus('loading', 'Memuat USGS...');
-  showStateBanner(
-    'info',
-    'Mengambil data gempa terbaru',
-    `Menghubungi USGS Earthquake API untuk wilayah Indonesia (${days} hari terakhir, M >= 4.0)...`,
-    false
-  );
-
+  if (activeFetchController) {
+    activeFetchController.abort();
+  }
   const controller = new AbortController();
+  activeFetchController = controller;
+  isFetchingLive = true;
+
+  if (!silent) {
+    state.activeQueryUrl = queryUrl;
+    setQueryUrlText(queryUrl);
+    syncPeriodButtons(days);
+    dom.btnRefreshLive.disabled = true;
+    dom.btnRefreshLive.setAttribute('aria-busy', 'true');
+    dom.btnRefreshLive.textContent = 'Memuat...';
+    setConnectionStatus('loading', 'Memuat USGS...');
+    showStateBanner(
+      'info',
+      'Mengambil data gempa terbaru',
+      `Menghubungi USGS Earthquake API untuk wilayah Indonesia (${days} hari terakhir, M >= 4.0)...`,
+      false
+    );
+  }
+
+  const startedAt = performance.now();
   const timeoutId = setTimeout(() => controller.abort(), 12000);
+  let wasAbortedByNewer = false;
 
   try {
     const response = await fetch(queryUrl, {
       method: 'GET',
+      cache: 'no-store',
       headers: { Accept: 'application/json' },
       signal: controller.signal
     });
@@ -598,20 +631,47 @@ async function loadPeriodData(days, forceRefresh = false) {
     }
 
     const payload = await response.json();
-    const events = normalizeGeoJsonFeatures(payload.features || []);
-    const fetchedAt = payload.metadata && payload.metadata.generated ? payload.metadata.generated : Date.now();
+    if (controller !== activeFetchController) {
+      wasAbortedByNewer = true;
+      return;
+    }
 
-    rawCache.set(days, { events, isFallback: false, fetchedAt });
+    if (!silent) {
+      const elapsed = performance.now() - startedAt;
+      if (elapsed < 260) {
+        await new Promise((resolve) => setTimeout(resolve, 260 - elapsed));
+      }
+    }
+
+    const events = normalizeGeoJsonFeatures(payload.features || []);
+    const fetchedAt = Date.now();
+
+    rawCache.set(days, { events, isFallback: false, fetchedAt, queryUrl });
+    lastSuccessfulFetchMs = fetchedAt;
+    state.activeQueryUrl = queryUrl;
+    setQueryUrlText(queryUrl);
     state.rawEvents = events;
     state.isFallback = false;
     state.lastUpdated = fetchedAt;
 
     setConnectionStatus('live', 'Live USGS');
     hideStateBanner();
+    applyFiltersAndRender({ preserveView: silent });
   } catch (err) {
+    if (controller !== activeFetchController) {
+      wasAbortedByNewer = true;
+      return;
+    }
+
+    // Keep live data intact if a silent background poll fails transiently
+    if (silent && !state.isFallback && state.rawEvents.length > 0) {
+      refreshRelativeTimes();
+      return;
+    }
+
     const fallbackEvents = getFallbackEvents(days);
     const snapshotTs = USGS_FALLBACK_SNAPSHOT[0][5];
-    rawCache.set(days, { events: fallbackEvents, isFallback: true, fetchedAt: snapshotTs });
+    rawCache.set(days, { events: fallbackEvents, isFallback: true, fetchedAt: snapshotTs, queryUrl });
     state.rawEvents = fallbackEvents;
     state.isFallback = true;
     state.lastUpdated = snapshotTs;
@@ -623,10 +683,18 @@ async function loadPeriodData(days, forceRefresh = false) {
       `Menampilkan ${fallbackEvents.length} data nyata cadangan dari USGS (${USGS_SNAPSHOT_DATE_LABEL}) agar analisis tetap berjalan. Periksa jaringan lalu coba muat ulang.`,
       true
     );
+    applyFiltersAndRender({ preserveView: silent });
   } finally {
     clearTimeout(timeoutId);
-    dom.btnRefreshLive.disabled = false;
-    applyFiltersAndRender();
+    if (!wasAbortedByNewer && controller === activeFetchController) {
+      activeFetchController = null;
+      isFetchingLive = false;
+      if (!silent) {
+        dom.btnRefreshLive.disabled = false;
+        dom.btnRefreshLive.removeAttribute('aria-busy');
+        dom.btnRefreshLive.textContent = 'Muat Ulang Live';
+      }
+    }
   }
 }
 
@@ -634,11 +702,13 @@ async function loadPeriodData(days, forceRefresh = false) {
    Filtering, KPIs, Spotlight, Magnitude Breakdown, and Catalog
    ========================================================================== */
 
-function applyFiltersAndRender() {
+function applyFiltersAndRender(options = {}) {
+  const preserveView = Boolean(options.preserveView);
+
   if (state.lastUpdated) {
     dom.lastUpdated.textContent = state.isFallback
-      ? `${formatWibDateTime(state.lastUpdated)} (Snapshot)`
-      : formatWibDateTime(state.lastUpdated);
+      ? `${formatWibDateTime(state.lastUpdated, true)} (Snapshot)`
+      : formatWibDateTime(state.lastUpdated, true);
     dom.lastUpdated.setAttribute('datetime', new Date(state.lastUpdated).toISOString());
   }
 
@@ -650,12 +720,14 @@ function applyFiltersAndRender() {
   });
 
   state.filteredEvents = filtered;
-  state.visibleRows = 15;
+  if (!preserveView) {
+    state.visibleRows = 15;
+  }
 
   renderLatestQuake();
-  renderSeismograph(state.rawEvents);
-  renderRadar(state.rawEvents);
-  renderSummaryAndSpotlight(filtered);
+  renderSeismograph(filtered);
+  renderRadar(filtered);
+  renderSummaryAndSpotlight(filtered, { instant: preserveView });
   renderSparklines(filtered);
   renderMagnitudeBreakdown(filtered);
 
@@ -677,32 +749,87 @@ function applyFiltersAndRender() {
   if (mapState.map) mapState.map.invalidateSize();
 
   if (typeof Chart !== 'undefined') {
-    renderCharts(filtered);
+    renderCharts(filtered, { silent: preserveView });
   }
-  renderMap(filtered, { animate: false });
+  renderMap(filtered, { animate: false, silent: preserveView });
   renderStrongTimeline(filtered);
-  renderCarousel(filtered);
-  renderCatalogTable();
+  renderCarousel(filtered, { preserveIndex: preserveView });
+  renderCatalogTable(preserveView ? Infinity : 0);
 }
 
 /* ==========================================================================
    Layout Widgets: Radar, Strongest-Quake Timeline, Significant Carousel
    ========================================================================== */
 
-// Radar: the 40 most recent quakes placed by longitude/latitude inside the 4:3 screen
+function formatRadarTooltipText(ev) {
+  return `M ${ev.mag.toFixed(1)} · ${ev.place} (${ev.depth.toFixed(1)} km, ${formatRelativeTime(ev.time)})`;
+}
+
+function showRadarTooltip(ev) {
+  if (!dom.radarTooltip || !ev) return;
+  activeRadarEvent = ev;
+  dom.radarTooltip.innerHTML =
+    `<strong>M ${ev.mag.toFixed(1)}</strong> · ${escapeHtml(ev.place)}` +
+    `<span class="radar-tt-sub">${ev.depth.toFixed(1)} km (${ev.depthCategory}) · ${escapeHtml(formatRelativeTime(ev.time))}</span>`;
+  dom.radarTooltip.hidden = false;
+}
+
+function hideRadarTooltip() {
+  activeRadarEvent = null;
+  if (dom.radarTooltip) dom.radarTooltip.hidden = true;
+}
+
+// Radar: up to 40 most recent quakes in the active filtered/live dataset placed inside the 4:3 screen
 function renderRadar(events) {
   dom.radarDots.textContent = '';
+  hideRadarTooltip();
+
   const recent = events.slice(0, 40);
+  const scopeParts = [`${state.days} hari`];
+  if (state.zone !== 'all') scopeParts.push(state.zone);
+  else scopeParts.push('Indonesia');
+  if (state.minMag > 4.0) scopeParts.push(`M >= ${state.minMag.toFixed(1)}`);
+  if (state.depth !== 'all') scopeParts.push(state.depth);
+  const scopeLabel = scopeParts.join(' · ');
+
+  if (dom.radarLabelCount) {
+    dom.radarLabelCount.textContent = recent.length > 0
+      ? `${recent.length} gempa terakhir`
+      : '0 gempa tercatat';
+  }
+  if (dom.radarLabelSub) {
+    dom.radarLabelSub.textContent = recent.length > 0
+      ? `posisi relatif · ${scopeLabel}`
+      : `tidak ada kejadian · ${scopeLabel}`;
+  }
+  if (dom.radar) {
+    dom.radar.setAttribute(
+      'aria-label',
+      `Radar posisi ${recent.length} gempa terakhir (${scopeLabel})`
+    );
+  }
+
   recent.forEach((ev, i) => {
     const x = (ev.lon - BBOX.minlongitude) / (BBOX.maxlongitude - BBOX.minlongitude);
     const y = (BBOX.maxlatitude - ev.lat) / (BBOX.maxlatitude - BBOX.minlatitude);
-    const dot = document.createElement('span');
+    const dot = document.createElement('button');
+    dot.type = 'button';
     dot.className = 'radar-dot';
     dot.setAttribute('data-mag', String(magLevel(ev.mag)));
+    dot.dataset.time = String(ev.time);
+    dot.dataset.magVal = ev.mag.toFixed(1);
+    dot.dataset.place = ev.place;
+    dot.dataset.depth = ev.depth.toFixed(1);
+    dot.title = formatRadarTooltipText(ev);
+    dot.setAttribute('aria-label', formatRadarTooltipText(ev));
     dot.style.left = `${(8 + x * 84).toFixed(1)}%`;
     dot.style.top = `${(22 + y * 41).toFixed(1)}%`;
     dot.style.setProperty('--size', `${(5 + (ev.mag - 4) * 4).toFixed(1)}px`);
     dot.style.setProperty('--delay', `${(i * 0.09).toFixed(2)}s`);
+    dot.addEventListener('mouseenter', () => showRadarTooltip(ev));
+    dot.addEventListener('focus', () => showRadarTooltip(ev));
+    dot.addEventListener('mouseleave', hideRadarTooltip);
+    dot.addEventListener('blur', hideRadarTooltip);
     dom.radarDots.appendChild(dot);
   });
 }
@@ -801,12 +928,21 @@ function buildQuakeCard(ev) {
   return card;
 }
 
-function renderCarousel(events) {
+function renderCarousel(events, options = {}) {
+  const preserveIndex = Boolean(options.preserveIndex);
+  const prevId = preserveIndex && carousel.items[carousel.index] ? carousel.items[carousel.index].id : null;
+
   carousel.items = events
     .filter((ev) => ev.mag >= 5.0)
     .sort((a, b) => b.time - a.time)
     .slice(0, 7);
-  carousel.index = 0;
+
+  if (prevId) {
+    const found = carousel.items.findIndex((item) => item.id === prevId);
+    carousel.index = found >= 0 ? found : Math.min(carousel.index, Math.max(0, carousel.items.length - 1));
+  } else {
+    carousel.index = 0;
+  }
 
   dom.carouselTrack.textContent = '';
   dom.carouselDots.textContent = '';
@@ -938,9 +1074,34 @@ function renderLatestQuake() {
   dom.latestPlace.textContent = latest.place;
 }
 
+function formatSeismoNote(meta) {
+  if (!meta || meta.count === 0) {
+    return '0 gempa pada filter aktif · tinggi lonjakan sebanding magnitudo';
+  }
+  return `Jejak ${meta.count} gempa terakhir (${meta.days} hari) · puncak M ${meta.strongestMag.toFixed(1)} · terbaru ${formatRelativeTime(meta.newestTime)}`;
+}
+
 function refreshRelativeTimes() {
   const t = Number(dom.latestQuake.dataset.time);
   if (t) dom.latestAgo.textContent = formatRelativeTime(t);
+
+  if (lastSeismoMeta) {
+    dom.seismoNote.textContent = formatSeismoNote(lastSeismoMeta);
+  }
+
+  if (dom.radarDots) {
+    dom.radarDots.querySelectorAll('.radar-dot').forEach((dot) => {
+      const dt = Number(dot.dataset.time);
+      if (!dt) return;
+      const text = `M ${dot.dataset.magVal} · ${dot.dataset.place} (${dot.dataset.depth} km, ${formatRelativeTime(dt)})`;
+      dot.title = text;
+      dot.setAttribute('aria-label', text);
+    });
+  }
+
+  if (activeRadarEvent && dom.radarTooltip && !dom.radarTooltip.hidden) {
+    showRadarTooltip(activeRadarEvent);
+  }
 }
 
 // Seeded pseudo-random so the trace is stable between renders
@@ -953,9 +1114,15 @@ function seededNoise(seed) {
 // amplitude proportional to its magnitude. The path is drawn twice side by
 // side so the CSS scroll animation loops seamlessly.
 function renderSeismograph(events) {
-  const recent = events.slice(0, 40).reverse();
-  if (recent.length === 0) return;
+  const newestSlice = events.slice(0, 40);
+  if (newestSlice.length === 0) {
+    lastSeismoMeta = { count: 0, days: state.days, strongestMag: 0, newestTime: 0 };
+    dom.seismoPath.setAttribute('d', 'M0 50 H2400');
+    dom.seismoNote.textContent = formatSeismoNote(lastSeismoMeta);
+    return;
+  }
 
+  const recent = [...newestSlice].reverse();
   const halfWidth = 1200;
   const mid = 50;
   const spacing = halfWidth / recent.length;
@@ -979,8 +1146,14 @@ function renderSeismograph(events) {
   const segment = (offset) => points.map(([x, y]) => `${(x + offset).toFixed(0)} ${y.toFixed(1)}`).join(' L');
   dom.seismoPath.setAttribute('d', `M${segment(0)} L${segment(halfWidth)}`);
 
-  const strongest = recent.reduce((a, b) => (b.mag > a.mag ? b : a), recent[0]);
-  dom.seismoNote.textContent = `Jejak ${recent.length} gempa terakhir · lonjakan tertinggi M ${strongest.mag.toFixed(1)} · tinggi lonjakan sebanding magnitudo`;
+  const strongest = newestSlice.reduce((a, b) => (b.mag > a.mag ? b : a), newestSlice[0]);
+  lastSeismoMeta = {
+    count: newestSlice.length,
+    days: state.days,
+    strongestMag: strongest.mag,
+    newestTime: newestSlice[0].time
+  };
+  dom.seismoNote.textContent = formatSeismoNote(lastSeismoMeta);
 }
 
 function drawSparkline(svg, values) {
@@ -1011,16 +1184,17 @@ function renderSparklines(events) {
   drawSparkline(dom.sparkDepth, buckets.map((b) => (b.total ? b.depthSum / b.total : 0)));
 }
 
-function renderSummaryAndSpotlight(events) {
+function renderSummaryAndSpotlight(events, options = {}) {
+  const instant = Boolean(options.instant);
   const total = events.length;
   const sigCount = events.filter((e) => e.mag >= 5.0).length;
   const avgDepth = total > 0
     ? events.reduce((sum, e) => sum + e.depth, 0) / total
     : 0;
 
-  animateNumber(dom.kpiTotal, 'total', total, (v) => Math.round(v).toLocaleString('id-ID'));
-  animateNumber(dom.kpiSignificant, 'significant', sigCount, (v) => Math.round(v).toLocaleString('id-ID'));
-  animateNumber(dom.kpiDepth, 'depth', avgDepth, (v) => `${v.toFixed(1)} km`);
+  animateNumber(dom.kpiTotal, 'total', total, (v) => Math.round(v).toLocaleString('id-ID'), instant);
+  animateNumber(dom.kpiSignificant, 'significant', sigCount, (v) => Math.round(v).toLocaleString('id-ID'), instant);
+  animateNumber(dom.kpiDepth, 'depth', avgDepth, (v) => `${v.toFixed(1)} km`, instant);
 
   const zoneText = state.zone === 'all' ? 'seluruh Indonesia' : state.zone;
   dom.kpiTotalNote.textContent = `${state.days} hari terakhir di ${zoneText}`;
@@ -1160,18 +1334,18 @@ function destroyChartIfExists(key) {
 }
 
 const CHART_RENDERERS = {
-  timeline: (events, theme) => renderTimelineChart(events, theme),
-  zones: (events, theme) => renderZoneBarChart(events, theme),
-  depth: (events, theme) => renderDepthDoughnutChart(events, theme),
-  scatter: (events, theme) => renderScatterChart(events, theme)
+  timeline: (events, theme, opts) => renderTimelineChart(events, theme, opts),
+  zones: (events, theme, opts) => renderZoneBarChart(events, theme, opts),
+  depth: (events, theme, opts) => renderDepthDoughnutChart(events, theme, opts),
+  scatter: (events, theme, opts) => renderScatterChart(events, theme, opts)
 };
 
-function renderCharts(events) {
+function renderCharts(events, options = {}) {
   const theme = getChartTheme();
   for (const [key, render] of Object.entries(CHART_RENDERERS)) {
     // Until a chart's panel is on screen we wait, so its entrance animation is actually seen
     if (!lazyObserverActive || chartSeen.has(key)) {
-      render(events, theme);
+      render(events, theme, options);
     }
   }
 }
@@ -1216,7 +1390,8 @@ function buildAreaGradient(ctx, chartArea, color) {
   return grad;
 }
 
-function renderTimelineChart(events, theme) {
+function renderTimelineChart(events, theme, options = {}) {
+  const silent = Boolean(options.silent);
   destroyChartIfExists('timeline');
   const canvas = document.getElementById('chart-timeline');
   const buckets = buildTimeBuckets(events, state.days);
@@ -1271,7 +1446,7 @@ function renderTimelineChart(events, theme) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      animation: getProgressiveLineAnimation(buckets.length),
+      animation: silent ? false : getProgressiveLineAnimation(buckets.length),
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: {
@@ -1298,7 +1473,7 @@ function renderTimelineChart(events, theme) {
           displayColors: true,
           boxPadding: 5,
           titleFont: { family: theme.fontSans, size: 12, weight: '600' },
-          bodyFont: { family: theme.fontSans, size: 12, weight: '500' },
+          bodyFont: { family: theme.fontMono, size: 11.5, weight: '500' },
           callbacks: {
             title(items) {
               return `${state.days <= 30 ? 'Tanggal' : 'Pekan mulai'} ${items[0].label}`;
@@ -1314,7 +1489,7 @@ function renderTimelineChart(events, theme) {
           grid: { display: false },
           ticks: {
             color: theme.textSecondary,
-            font: { family: theme.fontSans, size: 11, weight: '500' },
+            font: { family: theme.fontMono, size: 11, weight: '500' },
             maxRotation: 0,
             autoSkip: true,
             maxTicksLimit: 9
@@ -1326,7 +1501,7 @@ function renderTimelineChart(events, theme) {
           grid: { color: theme.gridColor },
           ticks: {
             color: theme.textSecondary,
-            font: { family: theme.fontSans, size: 11, weight: '500' },
+            font: { family: theme.fontMono, size: 11, weight: '500' },
             precision: 0
           },
           title: {
@@ -1342,7 +1517,8 @@ function renderTimelineChart(events, theme) {
   });
 }
 
-function renderZoneBarChart(events, theme) {
+function renderZoneBarChart(events, theme, options = {}) {
+  const silent = Boolean(options.silent);
   destroyChartIfExists('zones');
   const canvas = document.getElementById('chart-zones');
   const counts = Object.fromEntries(ZONE_ORDER.map((z) => [z, 0]));
@@ -1382,7 +1558,7 @@ function renderZoneBarChart(events, theme) {
       indexAxis: 'y',
       responsive: true,
       maintainAspectRatio: false,
-      animation: getStaggerAnimation(110),
+      animation: silent ? false : getStaggerAnimation(110),
       plugins: {
         legend: { display: false },
         tooltip: {
@@ -1394,7 +1570,7 @@ function renderZoneBarChart(events, theme) {
           padding: 12,
           cornerRadius: 12,
           titleFont: { family: theme.fontSans, size: 12, weight: '600' },
-          bodyFont: { family: theme.fontSans, size: 12, weight: '500' },
+          bodyFont: { family: theme.fontMono, size: 11.5, weight: '500' },
           callbacks: {
             label(ctx) {
               const val = ctx.parsed.x;
@@ -1410,7 +1586,7 @@ function renderZoneBarChart(events, theme) {
           grid: { color: theme.gridColor },
           ticks: {
             color: theme.textSecondary,
-            font: { family: theme.fontSans, size: 11, weight: '500' },
+            font: { family: theme.fontMono, size: 11, weight: '500' },
             precision: 0
           },
           border: { display: false }
@@ -1428,7 +1604,8 @@ function renderZoneBarChart(events, theme) {
   });
 }
 
-function renderDepthDoughnutChart(events, theme) {
+function renderDepthDoughnutChart(events, theme, options = {}) {
+  const silent = Boolean(options.silent);
   destroyChartIfExists('depth');
   const canvas = document.getElementById('chart-depth');
 
@@ -1473,7 +1650,7 @@ function renderDepthDoughnutChart(events, theme) {
       responsive: true,
       maintainAspectRatio: false,
       cutout: '70%',
-      animation: getAnimationConfig({ duration: 1300, animateRotate: true, animateScale: true }),
+      animation: silent ? false : getAnimationConfig({ duration: 1300, animateRotate: true, animateScale: true }),
       plugins: {
         legend: { display: false },
         tooltip: {
@@ -1485,7 +1662,7 @@ function renderDepthDoughnutChart(events, theme) {
           padding: 12,
           cornerRadius: 12,
           titleFont: { family: theme.fontSans, size: 12, weight: '600' },
-          bodyFont: { family: theme.fontSans, size: 12, weight: '500' },
+          bodyFont: { family: theme.fontMono, size: 11.5, weight: '500' },
           callbacks: {
             label(ctx) {
               const val = ctx.parsed;
@@ -1498,7 +1675,8 @@ function renderDepthDoughnutChart(events, theme) {
   });
 }
 
-function renderScatterChart(events, theme) {
+function renderScatterChart(events, theme, options = {}) {
+  const silent = Boolean(options.silent);
   destroyChartIfExists('scatter');
   const canvas = document.getElementById('chart-scatter');
 
@@ -1539,7 +1717,7 @@ function renderScatterChart(events, theme) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      animation: getStaggerAnimation(Math.max(0.6, 1000 / Math.max(events.length, 1)), 1100),
+      animation: silent ? false : getStaggerAnimation(Math.max(0.6, 1000 / Math.max(events.length, 1)), 1100),
       plugins: {
         legend: {
           position: 'top',
@@ -1562,7 +1740,7 @@ function renderScatterChart(events, theme) {
           bodyColor: theme.tooltipText,
           padding: 12,
           cornerRadius: 12,
-          titleFont: { family: theme.fontSans, size: 12, weight: '600' },
+          titleFont: { family: theme.fontMono, size: 12, weight: '600' },
           bodyFont: { family: theme.fontSans, size: 12, weight: '500' },
           callbacks: {
             title(items) {
@@ -1586,7 +1764,7 @@ function renderScatterChart(events, theme) {
           grid: { color: theme.gridColor },
           ticks: {
             color: theme.textSecondary,
-            font: { family: theme.fontSans, size: 11, weight: '500' }
+            font: { family: theme.fontMono, size: 11, weight: '500' }
           },
           title: {
             display: true,
@@ -1601,7 +1779,7 @@ function renderScatterChart(events, theme) {
           grid: { color: theme.gridColor },
           ticks: {
             color: theme.textSecondary,
-            font: { family: theme.fontSans, size: 11, weight: '500' },
+            font: { family: theme.fontMono, size: 11, weight: '500' },
             callback(val) {
               return `M ${Number(val).toFixed(1)}`;
             }
@@ -1820,9 +1998,10 @@ function updateMapInsight(events) {
 
 // animate = true replays every quake in time order (about 6 seconds);
 // each dot pops in at 3x size and settles to its normal radius.
-function renderMap(events, { animate }) {
+function renderMap(events, { animate, silent = false }) {
   updateMapInsight(events);
   if (!mapState.map || !mapState.seen) return;
+  if (silent && mapState.replayFrame) return;
 
   stopReplay();
   mapState.dotLayer.clearLayers();
@@ -2044,11 +2223,13 @@ function bindEvents() {
   dom.btnEmptyReset.addEventListener('click', resetAllFilters);
 
   dom.btnRefreshLive.addEventListener('click', () => {
-    loadPeriodData(state.days, true);
+    rawCache.delete(state.days);
+    loadPeriodData(state.days, { forceRefresh: true, silent: false });
   });
 
   dom.stateBannerAction.addEventListener('click', () => {
-    loadPeriodData(state.days, true);
+    rawCache.delete(state.days);
+    loadPeriodData(state.days, { forceRefresh: true, silent: false });
   });
 
   dom.searchPlace.addEventListener('input', (e) => {
@@ -2094,6 +2275,23 @@ function bindEvents() {
    Initialization
    ========================================================================== */
 
+function startLiveAutoPolling() {
+  setInterval(() => {
+    if (document.hidden || isFetchingLive) return;
+    loadPeriodData(state.days, { forceRefresh: true, silent: true });
+  }, AUTO_POLL_INTERVAL_MS);
+
+  setInterval(refreshRelativeTimes, RELATIVE_TIME_INTERVAL_MS);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    refreshRelativeTimes();
+    if (!isFetchingLive && Date.now() - lastSuccessfulFetchMs >= AUTO_POLL_INTERVAL_MS) {
+      loadPeriodData(state.days, { forceRefresh: true, silent: true });
+    }
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   cacheDom();
   initTheme();
@@ -2101,6 +2299,14 @@ document.addEventListener('DOMContentLoaded', () => {
   bindHeaderScroll();
   bindEvents();
   initScrollEffects();
-  loadPeriodData(state.days);
-  setInterval(refreshRelativeTimes, 60000);
+  loadPeriodData(state.days, { forceRefresh: true, silent: false });
+  startLiveAutoPolling();
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      if (state.filteredEvents.length > 0 && typeof Chart !== 'undefined') {
+        renderCharts(state.filteredEvents, { silent: true });
+      }
+    });
+  }
 });
