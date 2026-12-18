@@ -1220,6 +1220,10 @@ html[data-theme="dark"] .icon-moon { display: none; }
 }
 
 /* KPI Row in Statistik & Tren */
+#stats-content > * + * {
+  margin-top: 1rem;
+}
+
 .kpi-row {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

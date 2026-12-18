@@ -1518,6 +1518,25 @@ function renderTimelineChart(events, theme, options = {}) {
   });
 }
 
+// Slightly thicken the hovered bar without changing its value along the x-axis.
+const zoneBarHoverPlugin = {
+  id: 'zoneBarHover',
+  afterDatasetDraw(chart, { meta }) {
+    if (prefersReducedMotion()) return;
+    const ctx = chart.ctx;
+    for (const bar of meta.data) {
+      const border = Number(bar.options.borderWidth) || 0;
+      if (border <= 0 || !bar.width) continue;
+      ctx.save();
+      ctx.translate(0, bar.y);
+      ctx.scale(1, 1 + Math.min(border, 2) * 0.06);
+      ctx.translate(0, -bar.y);
+      bar.draw(ctx);
+      ctx.restore();
+    }
+  }
+};
+
 function renderZoneBarChart(events, theme, options = {}) {
   const silent = Boolean(options.silent);
   destroyChartIfExists('zones');
@@ -1541,6 +1560,7 @@ function renderZoneBarChart(events, theme, options = {}) {
 
   charts.zones = new Chart(canvas, {
     type: 'bar',
+    plugins: [zoneBarHoverPlugin],
     data: {
       labels: sorted.map(([zone]) => zone),
       datasets: [
@@ -1551,12 +1571,17 @@ function renderZoneBarChart(events, theme, options = {}) {
           hoverBackgroundColor: sorted.map(([zone]) => ZONE_COLORS[zone] || theme.accent),
           borderRadius: 8,
           borderSkipped: false,
+          borderWidth: 0,
+          borderColor: theme.textPrimary,
+          hoverBorderColor: theme.textPrimary,
+          hoverBorderWidth: 2,
           barPercentage: 0.66
         }
       ]
     },
     options: {
       indexAxis: 'y',
+      transitions: { active: { animation: { duration: prefersReducedMotion() ? 0 : 180, easing: 'easeOutQuart' } } },
       responsive: true,
       maintainAspectRatio: false,
       animation: silent ? false : getStaggerAnimation(110),
@@ -1643,11 +1668,12 @@ function renderDepthDoughnutChart(events, theme, options = {}) {
           borderColor: theme.surface,
           borderWidth: 4,
           borderRadius: 6,
-          hoverOffset: 10
+          hoverOffset: prefersReducedMotion() ? 0 : 14
         }
       ]
     },
     options: {
+      transitions: { active: { animation: { duration: prefersReducedMotion() ? 0 : 180, easing: 'easeOutQuart' } } },
       responsive: true,
       maintainAspectRatio: false,
       cutout: '70%',

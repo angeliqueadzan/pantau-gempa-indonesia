@@ -1493,6 +1493,25 @@ function renderTimelineChart(events, theme, silent) {
   });
 }
 
+// Slightly thicken the hovered bar without changing its value along the x-axis.
+const zoneBarHoverPlugin = {
+  id: 'zoneBarHover',
+  afterDatasetDraw(chart, { meta }) {
+    if (prefersReducedMotion()) return;
+    const ctx = chart.ctx;
+    for (const bar of meta.data) {
+      const border = Number(bar.options.borderWidth) || 0;
+      if (border <= 0 || !bar.width) continue;
+      ctx.save();
+      ctx.translate(0, bar.y);
+      ctx.scale(1, 1 + Math.min(border, 2) * 0.06);
+      ctx.translate(0, -bar.y);
+      bar.draw(ctx);
+      ctx.restore();
+    }
+  }
+};
+
 function renderZoneBarChart(events, theme, silent) {
   destroyChartIfExists('zones');
   const canvas = document.getElementById('chart-zones');
@@ -1511,6 +1530,7 @@ function renderZoneBarChart(events, theme, silent) {
 
   charts.zones = new Chart(canvas, {
     type: 'bar',
+    plugins: [zoneBarHoverPlugin],
     data: {
       labels: sorted.map(([zone]) => zone),
       datasets: [
@@ -1518,14 +1538,20 @@ function renderZoneBarChart(events, theme, silent) {
           label: 'Jumlah Gempa',
           data: sorted.map(([, count]) => count),
           backgroundColor: sorted.map(([zone]) => ZONE_COLORS[zone] || theme.accent),
+          hoverBackgroundColor: sorted.map(([zone]) => ZONE_COLORS[zone] || theme.accent),
           borderRadius: 6,
           borderSkipped: false,
+          borderWidth: 0,
+          borderColor: theme.textPrimary,
+          hoverBorderColor: theme.textPrimary,
+          hoverBorderWidth: 2,
           barPercentage: 0.66
         }
       ]
     },
     options: {
       indexAxis: 'y',
+      transitions: { active: { animation: { duration: prefersReducedMotion() ? 0 : 180, easing: 'easeOutQuart' } } },
       responsive: true,
       maintainAspectRatio: false,
       animation: silent || prefersReducedMotion() ? false : { duration: 450 },
@@ -1606,11 +1632,12 @@ function renderDepthDoughnutChart(events, theme, silent) {
           borderColor: theme.surface,
           borderWidth: 3,
           borderRadius: 5,
-          hoverOffset: 6
+          hoverOffset: prefersReducedMotion() ? 0 : 14
         }
       ]
     },
     options: {
+      transitions: { active: { animation: { duration: prefersReducedMotion() ? 0 : 180, easing: 'easeOutQuart' } } },
       responsive: true,
       maintainAspectRatio: false,
       cutout: '68%',
